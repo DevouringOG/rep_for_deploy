@@ -34,13 +34,13 @@ async def get_access_token() -> str:
     
     async with httpx.AsyncClient(verify=False) as client:
         response = await client.post(
-            settings.gigachat.oauth_url,
+            str(settings.gigachat.oauth_url),
             headers={
-                "Authorization": f"Basic {settings.env.gigachat_auth_key.get_secret_value()}",
+                "Authorization": f"Basic {settings.gigachat.auth_key.get_secret_value()}",
                 "RqUID": str(uuid.uuid4()),
                 "Content-Type": "application/x-www-form-urlencoded",
             },
-            data={"scope": settings.env.gigachat_scope},
+            data={"scope": settings.gigachat.scope},
         )
         response.raise_for_status()
         data = response.json()
