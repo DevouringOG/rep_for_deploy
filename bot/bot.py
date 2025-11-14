@@ -8,6 +8,7 @@ from aiogram_dialog import setup_dialogs
 
 from config import settings
 from src.database.engine import init_db
+from src.handlers import start_router
 
 # Configure logging
 logging.basicConfig(
@@ -36,7 +37,10 @@ async def main():
     # Setup aiogram_dialog
     setup_dialogs(dp)
     
-    # TODO: Register dialogs and handlers
+    # Register handlers
+    dp.include_router(start_router)
+    
+    # TODO: Register dialogs
     # from src.dialogs import register_all_dialogs
     # register_all_dialogs(dp)
     
