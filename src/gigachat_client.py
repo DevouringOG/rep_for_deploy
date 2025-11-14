@@ -1,0 +1,73 @@
+import httpx
+import uuid
+from datetime import datetime, timedelta
+from typing import Optional
+from config import settings
+
+
+class TokenCache:
+    """Simple in-memory token cache"""
+    def __init__(self):
+        self.token: Optional[str] = None
+        self.expires_at: Optional[datetime] = None
+    
+    def get(self) -> Optional[str]:
+        if self.token and self.expires_at and datetime.now() < self.expires_at:
+            return self.token
+        return None
+    
+    def set(self, token: str, expires_minutes: int):
+        self.token = token
+        self.expires_at = datetime.now() + timedelta(minutes=expires_minutes)
+
+
+token_cache = TokenCache()
+
+
+async def get_access_token() -> str:
+    """Get or refresh GigaChat access token"""
+    cached_token = token_cache.get()
+    if cached_token:
+        return cached_token
+    
+    async with httpx.AsyncClient(verify=False) as client:
+        response = await client.post(
+            settings.gigachat_oauth_url,
+            headers={
+                "Authorization": f"Basic {settings.gigachat_auth_key}",
+                "RqUID": str(uuid.uuid4()),
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+            data={"scope": settings.gigachat_scope},
+        )
+        response.raise_for_status()
+        data = response.json()
+        
+        token = data["access_token"]
+        token_cache.set(token, settings.token_cache_minutes)
+        return token
+
+
+async def call_gigachat(system_prompt: str, user_message: str) -> str:
+    """Call GigaChat API with messages"""
+    token = await get_access_token()
+    
+    async with httpx.AsyncClient(verify=False, timeout=60.0) as client:
+        response = await client.post(
+            f"{settings.gigachat_base_url}/chat/completions",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": settings.gigachat_model,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_message},
+                ],
+            },
+        )
+        response.raise_for_status()
+        data = response.json()
+        
+        return data["choices"][0]["message"]["content"]
