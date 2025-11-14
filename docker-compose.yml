@@ -1,0 +1,57 @@
+services:
+  # PostgreSQL для бота
+  postgres:
+    image: postgres:16-alpine
+    container_name: dreambook_postgres
+    environment:
+      POSTGRES_USER: dreambook
+      POSTGRES_PASSWORD: dreambook_password
+      POSTGRES_DB: dreambot
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U dreambook" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI приложение
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: dreambook_api
+    ports:
+      - "8000:8000"
+    environment:
+      - GIGACHAT_AUTH_KEY=${GIGACHAT_AUTH_KEY}
+    volumes:
+      - ./api:/app
+    command: uvicorn src.api:app --host 0.0.0.0 --port 8000 --reload
+    restart: unless-stopped
+
+  # Telegram Bot
+  bot:
+    build:
+      context: ./bot
+      dockerfile: Dockerfile
+    container_name: dreambook_bot
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_started
+    environment:
+      - TELEGRAM_BOT_TOKEN=8012464002:AAFFN0TGnDYtrPBm1NWDs7MIvLTEkwPD8dA
+      - DATABASE_URL=postgresql+asyncpg://dreambook:dreambook_password@postgres:5432/dreambot
+      - API_BASE_URL=http://api:8000
+      - WEBHOOK_URL=${WEBHOOK_URL}
+    volumes:
+      - ./bot:/app
+    command: python bot.py
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
