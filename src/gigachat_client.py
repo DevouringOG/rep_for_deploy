@@ -2,7 +2,9 @@ import httpx
 import uuid
 from datetime import datetime, timedelta
 from typing import Optional
-from config import settings
+from config import parse_config
+
+settings = parse_config()
 
 
 class TokenCache:
