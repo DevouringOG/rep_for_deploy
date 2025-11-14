@@ -27,7 +27,7 @@ async def interpret_dream(request: DreamRequest):
         user_prompt = build_prompt(request)
         
         response_text = await call_gigachat(
-            system_prompt=settings.system_prompt,
+            system_prompt=settings.prompts.system_base,
             user_message=user_prompt,
         )
         

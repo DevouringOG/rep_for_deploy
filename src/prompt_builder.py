@@ -32,8 +32,8 @@ def build_prompt(request: DreamRequest) -> str:
     # Add mode instruction
     parts.append("\n")
     if request.mode == "short":
-        parts.append(settings.instruction_short)
+        parts.append(settings.prompts.instruction_short)
     else:
-        parts.append(settings.instruction_detailed)
+        parts.append(settings.prompts.instruction_detailed)
     
     return "\n".join(parts)

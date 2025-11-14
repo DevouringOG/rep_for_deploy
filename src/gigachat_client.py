@@ -32,19 +32,19 @@ async def get_access_token() -> str:
     
     async with httpx.AsyncClient(verify=False) as client:
         response = await client.post(
-            settings.gigachat_oauth_url,
+            settings.gigachat.oauth_url,
             headers={
-                "Authorization": f"Basic {settings.gigachat_auth_key}",
+                "Authorization": f"Basic {settings.env.gigachat_auth_key.get_secret_value()}",
                 "RqUID": str(uuid.uuid4()),
                 "Content-Type": "application/x-www-form-urlencoded",
             },
-            data={"scope": settings.gigachat_scope},
+            data={"scope": settings.env.gigachat_scope},
         )
         response.raise_for_status()
         data = response.json()
         
         token = data["access_token"]
-        token_cache.set(token, settings.token_cache_minutes)
+        token_cache.set(token, settings.gigachat.token_cache_minutes)
         return token
 
 
@@ -54,13 +54,13 @@ async def call_gigachat(system_prompt: str, user_message: str) -> str:
     
     async with httpx.AsyncClient(verify=False, timeout=60.0) as client:
         response = await client.post(
-            f"{settings.gigachat_base_url}/chat/completions",
+            f"{settings.gigachat.base_url}/chat/completions",
             headers={
                 "Authorization": f"Bearer {token}",
                 "Content-Type": "application/json",
             },
             json={
-                "model": settings.gigachat_model,
+                "model": settings.gigachat.model,
                 "messages": [
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_message},

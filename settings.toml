@@ -28,3 +28,7 @@ instruction_detailed = """Дай подробный психологически
 [validation]
 dream_text_min_length = 20
 context_field_max_length = 1000
+
+[app]
+host = "0.0.0.0"
+port = 8000
