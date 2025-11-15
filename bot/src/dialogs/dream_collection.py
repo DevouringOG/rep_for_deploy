@@ -449,19 +449,20 @@ dream_collection_dialog = Dialog(
                 item_id_getter=lambda x: x[0],
                 items=EMOTIONS,
             ),
-            width=3,
+            width=2,
         ),
-        Button(
-            Const("✅ Продолжить"),
-            id="emotions_done",
-            on_click=on_emotions_done,
-        ),
+        
         Row(
             SwitchTo(
                 Const("◀️ Назад"),
                 id="back_to_mode",
                 state=DreamCollectionSG.choose_mode,
             ),
+            Button(
+            Const("✅ Продолжить"),
+            id="emotions_done",
+            on_click=on_emotions_done,
+        ),
             Button(
                 Const("⏭️ Пропустить"),
                 id="skip_emotions",
@@ -525,17 +526,18 @@ dream_collection_dialog = Dialog(
                 item_id_getter=lambda x: x[0],
                 items=LIFE_THEMES,
             ),
-            width=3,
+            width=2,
         ),
-        Button(
-            Const("✅ Продолжить"), id="themes_done", on_click=on_themes_done
-        ),
+
         Row(
             SwitchTo(
                 Const("◀️ Назад"),
                 id="back_to_repeat",
                 state=DreamCollectionSG.question_repeat,
             ),
+                    Button(
+            Const("✅ Продолжить"), id="themes_done", on_click=on_themes_done
+        ),
             Button(
                 Const("⏭️ Пропустить"),
                 id="skip_themes",
