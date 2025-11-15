@@ -1,10 +1,10 @@
 from aiogram import Router
-from aiogram.filters import CommandStart
+from aiogram.filters import CommandStart, Command
 from aiogram.types import Message
 from aiogram_dialog import DialogManager, StartMode
 
 from src.api_client import APIClient
-from src.states.states import MainMenuSG, OnboardingSG
+from src.states.states import MainMenuSG, OnboardingSG, AboutSG
 
 router = Router()
 
@@ -33,3 +33,8 @@ async def cmd_start(message: Message, dialog_manager: DialogManager):
     except Exception as e:
         await message.answer(f"❌ Ошибка подключения к серверу: {str(e)}")
 
+
+@router.message(Command("help"))
+async def cmd_help(message: Message, dialog_manager: DialogManager):
+    """Handle /help command - opens About dialog"""
+    await dialog_manager.start(AboutSG.info, mode=StartMode.RESET_STACK)
