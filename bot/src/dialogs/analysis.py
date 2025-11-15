@@ -143,6 +143,68 @@ async def on_switch_mode(
         await callback.answer(f"❌ Ошибка при анализе: {str(e)}")
 
 
+def clean_text_for_speech(text: str) -> str:
+    """
+    Clean text for speech synthesis by removing:
+    - HTML tags
+    - Header lines (lines starting with emoji)
+    - Emojis from remaining text
+    - Multiple newlines (replace with pause)
+    
+    Args:
+        text: Original formatted text
+        
+    Returns:
+        Cleaned text ready for speech synthesis
+    """
+    import re
+    
+    # 1. Remove HTML tags
+    clean_text = re.sub(r'<[^>]+>', '', text)
+    
+    # 2. Split into lines
+    lines = clean_text.split('\n')
+    
+    # 3. Filter out header lines (lines that start with emoji or are too short)
+    content_lines = []
+    for line in lines:
+        line = line.strip()
+        
+        # Skip empty lines
+        if not line:
+            continue
+            
+        # Skip lines that are just emoji and short text (headers)
+        # Pattern: starts with emoji, followed by uppercase text
+        if re.match(r'^[\U0001F300-\U0001F9FF\u2600-\u26FF\u2700-\u27BF].*[A-ZА-Я]{3,}', line):
+            continue
+        
+        # Skip lines that are ONLY emoji
+        if re.match(r'^[\U0001F300-\U0001F9FF\u2600-\u26FF\u2700-\u27BF\s]+$', line):
+            continue
+            
+        # Keep content lines (with bullet points or regular text)
+        content_lines.append(line)
+    
+    # 4. Remove remaining emojis from content
+    text_without_emoji = []
+    for line in content_lines:
+        # Remove all emoji characters
+        cleaned_line = re.sub(r'[\U0001F300-\U0001F9FF\u2600-\u26FF\u2700-\u27BF]', '', line)
+        cleaned_line = cleaned_line.strip()
+        if cleaned_line:
+            text_without_emoji.append(cleaned_line)
+    
+    # 5. Join lines with pauses (periods)
+    result = '. '.join(text_without_emoji)
+    
+    # 6. Clean up multiple spaces and punctuation
+    result = re.sub(r'\s+', ' ', result)
+    result = re.sub(r'\.\s*\.+', '.', result)  # Remove multiple dots
+    
+    return result.strip()
+
+
 def split_text_for_synthesis(text: str, max_length: int = 900) -> list[str]:
     """
     Split text into chunks for synthesis (max 1000 chars per request).
@@ -155,9 +217,10 @@ def split_text_for_synthesis(text: str, max_length: int = 900) -> list[str]:
     Returns:
         List of text chunks
     """
-    # Remove HTML tags for synthesis
     import re
-    clean_text = re.sub(r'<[^>]+>', '', text)
+    
+    # Clean text first (remove headers, emoji, HTML)
+    clean_text = clean_text_for_speech(text)
     
     # If text fits in one chunk, return it
     if len(clean_text) <= max_length:
