@@ -1,8 +1,9 @@
 from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi.responses import Response
 from pydantic import BaseModel
 import logging
 
-from src.salutespeech_client import recognize_speech
+from src.salutespeech_client import recognize_speech, synthesize_speech
 
 router = APIRouter(prefix="/api/v1/speech", tags=["speech"])
 logger = logging.getLogger(__name__)
@@ -11,6 +12,11 @@ logger = logging.getLogger(__name__)
 class RecognitionResponse(BaseModel):
     text: str
 
+
+class SynthesisRequest(BaseModel):
+    text: str
+    voice: str = "Nec_24000"  # Женский голос по умолчанию
+    
 
 @router.post("/recognize", response_model=RecognitionResponse)
 async def recognize_voice(
@@ -71,4 +77,52 @@ async def recognize_voice(
         raise HTTPException(
             status_code=500,
             detail=f"Ошибка при распознавании речи: {error_msg}"
+        )
+
+
+@router.post("/synthesize")
+async def synthesize_voice(request: SynthesisRequest):
+    """
+    Synthesize speech from text
+    
+    Returns audio file in opus format for Telegram voice messages
+    """
+    try:
+        logger.info(f"Attempting to synthesize speech, text length: {len(request.text)}, voice: {request.voice}")
+        
+        # Ограничение длины текста (примерно 1000 символов за раз)
+        MAX_TEXT_LENGTH = 1000
+        
+        if len(request.text) > MAX_TEXT_LENGTH:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Текст слишком длинный. Максимум {MAX_TEXT_LENGTH} символов."
+            )
+        
+        # Синтезируем речь
+        audio_data = await synthesize_speech(
+            text=request.text,
+            voice=request.voice,
+            format="opus"
+        )
+        
+        logger.info(f"Speech synthesized successfully, audio size: {len(audio_data)} bytes")
+        
+        # Возвращаем аудио файл
+        return Response(
+            content=audio_data,
+            media_type="audio/ogg",
+            headers={
+                "Content-Disposition": "attachment; filename=voice.ogg"
+            }
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        error_msg = str(e)
+        logger.error(f"Speech synthesis error: {error_msg}", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Ошибка при синтезе речи: {error_msg}"
         )

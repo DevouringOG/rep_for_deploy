@@ -40,6 +40,7 @@ class UserUpdate(BaseModel):
     username: Optional[str] = Field(None, max_length=255)
     nickname: Optional[str] = Field(None, max_length=100)
     age: Optional[int] = Field(None, ge=10, le=100)
+    voice_preference: Optional[str] = Field(None, max_length=50)
     can_save_dreams: Optional[bool] = None
     can_process_voice: Optional[bool] = None
     onboarding_completed: Optional[bool] = None
@@ -52,6 +53,7 @@ class UserResponse(BaseModel):
     first_name: Optional[str]
     nickname: Optional[str]
     age: Optional[int]
+    voice_preference: str
     can_save_dreams: bool
     can_process_voice: bool
     onboarding_completed: bool

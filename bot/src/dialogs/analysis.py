@@ -1,4 +1,8 @@
-from aiogram.types import CallbackQuery
+import os
+import hashlib
+from io import BytesIO
+
+from aiogram.types import CallbackQuery, BufferedInputFile
 from aiogram_dialog import Dialog, DialogManager, Window
 from aiogram_dialog.widgets.kbd import Button, Cancel, Row, Start, SwitchTo
 from aiogram_dialog.widgets.text import Const, Format
@@ -6,6 +10,10 @@ from aiogram_dialog.widgets.text import Const, Format
 from src.api_client import APIClient
 from src.states.states import DreamAnalysisSG, MainMenuSG
 from src.texts import PROCESSING_TEXT
+
+
+# Кэш для озвученных текстов (в памяти)
+voice_cache = {}
 
 
 def format_interpretation(data: dict) -> str:
@@ -135,6 +143,154 @@ async def on_switch_mode(
         await callback.answer(f"❌ Ошибка при анализе: {str(e)}")
 
 
+def split_text_for_synthesis(text: str, max_length: int = 900) -> list[str]:
+    """
+    Split text into chunks for synthesis (max 1000 chars per request).
+    Splits by sentences to avoid cutting words.
+    
+    Args:
+        text: Text to split
+        max_length: Max length per chunk (default 900 for safety margin)
+        
+    Returns:
+        List of text chunks
+    """
+    # Remove HTML tags for synthesis
+    import re
+    clean_text = re.sub(r'<[^>]+>', '', text)
+    
+    # If text fits in one chunk, return it
+    if len(clean_text) <= max_length:
+        return [clean_text]
+    
+    chunks = []
+    current_chunk = ""
+    
+    # Split by sentences (. ! ? followed by space or newline)
+    sentences = re.split(r'([.!?]\s+)', clean_text)
+    
+    for i in range(0, len(sentences), 2):
+        sentence = sentences[i]
+        separator = sentences[i + 1] if i + 1 < len(sentences) else ""
+        full_sentence = sentence + separator
+        
+        # If adding this sentence exceeds limit, save current chunk
+        if len(current_chunk) + len(full_sentence) > max_length:
+            if current_chunk:
+                chunks.append(current_chunk.strip())
+                current_chunk = full_sentence
+            else:
+                # Single sentence too long, force add it
+                chunks.append(full_sentence.strip())
+        else:
+            current_chunk += full_sentence
+    
+    # Add remaining chunk
+    if current_chunk:
+        chunks.append(current_chunk.strip())
+    
+    return chunks
+
+
+async def on_voice_interpretation(
+    callback: CallbackQuery, button: Button, manager: DialogManager
+):
+    """Generate and send voice message for interpretation"""
+    await callback.answer()
+    
+    # Get user data for voice preference
+    api_client = APIClient()
+    telegram_id = callback.from_user.id
+    
+    try:
+        user_data = await api_client.get_user(telegram_id)
+        voice = user_data.get("voice_preference", "Nec_24000")
+    except Exception:
+        voice = "Nec_24000"  # Default female voice
+    
+    # Get interpretation text
+    result = manager.start_data.get("result", {})
+    interpretation_text = format_interpretation(result.get("interpretation", {}))
+    
+    # Show processing message
+    await manager.event.answer("🎵 Генерирую голосовое сообщение...")
+    
+    try:
+        # Split text into chunks if needed
+        text_chunks = split_text_for_synthesis(interpretation_text)
+        
+        # Send each chunk as separate voice message
+        for i, chunk in enumerate(text_chunks):
+            # Check cache
+            cache_key = hashlib.md5(f"{chunk}_{voice}".encode()).hexdigest()
+            
+            if cache_key in voice_cache:
+                audio_data = voice_cache[cache_key]
+            else:
+                # Synthesize speech
+                audio_data = await api_client.synthesize_speech(chunk, voice)
+                # Cache it
+                voice_cache[cache_key] = audio_data
+            
+            # Send as voice message
+            voice_file = BufferedInputFile(audio_data, filename="interpretation.ogg")
+            await callback.message.answer_voice(voice=voice_file)
+        
+        await callback.answer("✅ Готово!")
+        
+    except Exception as e:
+        await callback.answer("❌ Ошибка при генерации голоса. Попробуйте прочитать текстом.")
+
+
+async def on_voice_recommendations(
+    callback: CallbackQuery, button: Button, manager: DialogManager
+):
+    """Generate and send voice message for recommendations"""
+    await callback.answer()
+    
+    # Get user data for voice preference
+    api_client = APIClient()
+    telegram_id = callback.from_user.id
+    
+    try:
+        user_data = await api_client.get_user(telegram_id)
+        voice = user_data.get("voice_preference", "Nec_24000")
+    except Exception:
+        voice = "Nec_24000"  # Default female voice
+    
+    # Get recommendations text
+    result = manager.start_data.get("result", {})
+    recommendations_text = format_recommendations(result.get("recommendations", {}))
+    
+    # Show processing message
+    await manager.event.answer("🎵 Генерирую голосовое сообщение...")
+    
+    try:
+        # Split text into chunks if needed
+        text_chunks = split_text_for_synthesis(recommendations_text)
+        
+        # Send each chunk as separate voice message
+        for i, chunk in enumerate(text_chunks):
+            # Check cache
+            cache_key = hashlib.md5(f"{chunk}_{voice}".encode()).hexdigest()
+            
+            if cache_key in voice_cache:
+                audio_data = voice_cache[cache_key]
+            else:
+                # Synthesize speech
+                audio_data = await api_client.synthesize_speech(chunk, voice)
+                # Cache it
+                voice_cache[cache_key] = audio_data
+            
+            # Send as voice message
+            voice_file = BufferedInputFile(audio_data, filename="recommendations.ogg")
+            await callback.message.answer_voice(voice=voice_file)
+        
+        await callback.answer("✅ Готово!")
+        
+    except Exception as e:
+        await callback.answer("❌ Ошибка при генерации голоса. Попробуйте прочитать текстом.")
+
 
 # Dialog definition
 analysis_dialog = Dialog(
@@ -142,6 +298,11 @@ analysis_dialog = Dialog(
     Window(
         Format("{interpretation}\n"),
         Row(
+            Button(
+                Const("🔊 Озвучить"),
+                id="voice_interpretation",
+                on_click=on_voice_interpretation,
+            ),
             SwitchTo(
                 Const("💡 Рекомендации"),
                 id="to_recommendations",
@@ -160,6 +321,11 @@ analysis_dialog = Dialog(
     Window(
         Format("{recommendations}\n"),
         Row(
+            Button(
+                Const("🔊 Озвучить"),
+                id="voice_recommendations",
+                on_click=on_voice_recommendations,
+            ),
             SwitchTo(
                 Const("🧠 Интерпретация"),
                 id="to_interpretation",

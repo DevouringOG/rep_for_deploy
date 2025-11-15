@@ -37,3 +37,7 @@ class HistorySG(StatesGroup):
 
 class AboutSG(StatesGroup):
     info = State()
+
+
+class SettingsSG(StatesGroup):
+    main = State()

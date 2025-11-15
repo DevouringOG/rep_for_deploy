@@ -197,3 +197,47 @@ class APIClient:
                 response.raise_for_status()
                 data = response.json()
                 return data['text']
+
+    async def synthesize_speech(self, text: str, voice: str = "Nec_24000") -> bytes:
+        """
+        Synthesize speech from text
+
+        Args:
+            text: Text to synthesize
+            voice: Voice name (Nec_24000 - female, Bys_24000 - male)
+
+        Returns:
+            Binary audio data (opus format)
+
+        Raises:
+            HTTPException: If synthesis fails
+        """
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            response = await client.post(
+                f"{self.base_url}/api/v1/speech/synthesize",
+                json={
+                    "text": text,
+                    "voice": voice
+                }
+            )
+            response.raise_for_status()
+            return response.content
+
+    async def update_voice_preference(self, telegram_id: int, voice: str) -> dict:
+        """
+        Update user's voice preference
+
+        Args:
+            telegram_id: User's Telegram ID
+            voice: Voice name (Nec_24000, Bys_24000, etc.)
+
+        Returns:
+            Updated user data
+        """
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            response = await client.patch(
+                f"{self.base_url}/api/v1/users/{telegram_id}",
+                json={"voice_preference": voice}
+            )
+            response.raise_for_status()
+            return response.json()

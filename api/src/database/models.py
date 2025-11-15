@@ -35,6 +35,9 @@ class User(Base):
     # User profile
     nickname: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     age: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    voice_preference: Mapped[str] = mapped_column(
+        String(50), default="Nec_24000", nullable=False
+    )  # Preferred voice for TTS
 
     # Permissions
     can_save_dreams: Mapped[bool] = mapped_column(Boolean, default=True)

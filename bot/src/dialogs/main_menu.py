@@ -4,7 +4,7 @@ from aiogram_dialog.widgets.kbd import Button, Column, Start
 from aiogram_dialog.widgets.text import Const, Format
 
 from src.api_client import APIClient
-from src.states.states import AboutSG, DreamCollectionSG, HistorySG, MainMenuSG
+from src.states.states import AboutSG, DreamCollectionSG, HistorySG, MainMenuSG, SettingsSG
 from src.texts import WELCOME_TEXT
 
 
@@ -43,6 +43,11 @@ main_menu_dialog = Dialog(
                 Const("📚 История снов"),
                 id="history",
                 state=HistorySG.list,
+            ),
+            Start(
+                Const("⚙️ Настройки"),
+                id="settings",
+                state=SettingsSG.main,
             ),
             Start(
                 Const("ℹ️ О боте"),

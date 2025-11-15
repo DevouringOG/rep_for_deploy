@@ -15,6 +15,7 @@ from src.dialogs import (
     history_dialog,
     main_menu_dialog,
     onboarding_dialog,
+    settings_dialog,
 )
 from src.handlers import start_router
 
@@ -51,6 +52,7 @@ async def main():
     dp.include_router(analysis_dialog)
     dp.include_router(history_dialog)
     dp.include_router(about_dialog)
+    dp.include_router(settings_dialog)
 
     logger.info("Bot started!")
 
