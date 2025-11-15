@@ -11,6 +11,11 @@ class DreamContext(BaseModel):
     recurring: Optional[str] = Field(None, max_length=1000)
     life_themes: Optional[list[str]] = None
     most_memorable: Optional[str] = Field(None, max_length=1000)
+    
+    # Personalization fields
+    user_name: Optional[str] = Field(None, max_length=100, description="User's name for personalization")
+    user_age: Optional[int] = Field(None, description="User's age for context")
+    previous_dreams: Optional[list[dict]] = Field(None, description="Previous dreams for pattern analysis")
 
     @field_validator("emotions", "memorable_scene", "recurring", "most_memorable")
     @classmethod
@@ -51,6 +56,7 @@ class InterpretationStructure(BaseModel):
     psychological_meaning: list[str] = Field(..., min_length=2)
     main_symbols: list[str] = Field(..., min_length=2)
     life_themes_connection: list[str] = Field(..., min_length=2)
+    previous_dreams_connection: list[str] = Field(default_factory=list, description="Связь с предыдущими снами")
 
 
 class RecommendationsStructure(BaseModel):

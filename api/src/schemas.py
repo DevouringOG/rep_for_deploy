@@ -12,6 +12,7 @@ class InterpretationStructure(BaseModel):
     psychological_meaning: list[str]
     main_symbols: list[str]
     life_themes_connection: list[str]
+    previous_dreams_connection: list[str] = Field(default_factory=list)
 
 
 class RecommendationsStructure(BaseModel):

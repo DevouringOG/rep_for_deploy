@@ -29,6 +29,20 @@ async def create_dream(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
+    # Get user's previous dreams for pattern analysis (last 5)
+    dream_repo = DreamRepository(session)
+    previous_dreams_data, _ = await dream_repo.get_user_dreams(user.id, limit=5, offset=0)
+    
+    # Format previous dreams for context
+    previous_dreams = []
+    for prev_dream in previous_dreams_data:
+        previous_dreams.append({
+            "dream_text": prev_dream.dream_text or "",
+            "emotions": prev_dream.emotions or "",
+            "life_themes": prev_dream.life_themes or "",
+            "recurring": prev_dream.recurring or "",
+        })
+    
     # Create dream request for GigaChat with proper context
     from src.models import DreamContext
     
@@ -38,6 +52,10 @@ async def create_dream(
         recurring=dream_data.recurring,
         life_themes=dream_data.life_themes.split(", ") if dream_data.life_themes else None,
         most_memorable=dream_data.most_memorable,
+        # Add personalization
+        user_name=user.nickname,
+        user_age=user.age,
+        previous_dreams=previous_dreams if previous_dreams else None,
     )
     
     gigachat_request = GigaChatDreamRequest(

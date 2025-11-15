@@ -36,6 +36,13 @@ def format_interpretation_simple(data: dict) -> str:
     for item in data.get("life_themes_connection", []):
         parts.append(f"• {item}")
     
+    # Previous dreams connection (if exists)
+    previous_connection = data.get("previous_dreams_connection", [])
+    if previous_connection:
+        parts.append("\n<b>🔄 Связь с предыдущими снами</b>")
+        for item in previous_connection:
+            parts.append(f"• {item}")
+    
     return "\n".join(parts)
 
 
