@@ -259,7 +259,9 @@ async def on_voice_interpretation(
     callback: CallbackQuery, button: Button, manager: DialogManager
 ):
     """Generate and send voice message for interpretation"""
-    await callback.answer()
+    # Show processing message immediately
+    await callback.answer("🎵 Генерирую...")
+    await manager.event.answer("🎵 Генерирую голосовое сообщение, подожди немного...")
     
     # Get user data for voice preference
     api_client = APIClient()
@@ -275,12 +277,12 @@ async def on_voice_interpretation(
     result = manager.start_data.get("result", {})
     interpretation_text = format_interpretation(result.get("interpretation", {}))
     
-    # Show processing message
-    await manager.event.answer("🎵 Генерирую голосовое сообщение...")
-    
     try:
         # Split text into chunks if needed
         text_chunks = split_text_for_synthesis(interpretation_text)
+        
+        # Store message IDs for cleanup
+        voice_message_ids = manager.dialog_data.get("voice_message_ids", [])
         
         # Send each chunk as separate voice message
         for i, chunk in enumerate(text_chunks):
@@ -297,19 +299,28 @@ async def on_voice_interpretation(
             
             # Send as voice message
             voice_file = BufferedInputFile(audio_data, filename="interpretation.ogg")
-            await callback.message.answer_voice(voice=voice_file)
+            sent_message = await callback.message.answer_voice(voice=voice_file)
+            
+            # Save message ID for cleanup
+            voice_message_ids.append(sent_message.message_id)
+        
+        # Save updated list
+        manager.dialog_data["voice_message_ids"] = voice_message_ids
         
         await callback.answer("✅ Готово!")
         
     except Exception as e:
-        await callback.answer("❌ Ошибка при генерации голоса. Попробуйте прочитать текстом.")
+        await callback.answer("❌ Ошибка")
+        await manager.event.answer("❌ Ошибка при генерации голоса. Попробуйте прочитать текстом.")
 
 
 async def on_voice_recommendations(
     callback: CallbackQuery, button: Button, manager: DialogManager
 ):
     """Generate and send voice message for recommendations"""
-    await callback.answer()
+    # Show processing message immediately
+    await callback.answer("🎵 Генерирую...")
+    await manager.event.answer("🎵 Генерирую голосовое сообщение, подожди немного...")
     
     # Get user data for voice preference
     api_client = APIClient()
@@ -325,12 +336,12 @@ async def on_voice_recommendations(
     result = manager.start_data.get("result", {})
     recommendations_text = format_recommendations(result.get("recommendations", {}))
     
-    # Show processing message
-    await manager.event.answer("🎵 Генерирую голосовое сообщение...")
-    
     try:
         # Split text into chunks if needed
         text_chunks = split_text_for_synthesis(recommendations_text)
+        
+        # Store message IDs for cleanup
+        voice_message_ids = manager.dialog_data.get("voice_message_ids", [])
         
         # Send each chunk as separate voice message
         for i, chunk in enumerate(text_chunks):
@@ -347,12 +358,45 @@ async def on_voice_recommendations(
             
             # Send as voice message
             voice_file = BufferedInputFile(audio_data, filename="recommendations.ogg")
-            await callback.message.answer_voice(voice=voice_file)
+            sent_message = await callback.message.answer_voice(voice=voice_file)
+            
+            # Save message ID for cleanup
+            voice_message_ids.append(sent_message.message_id)
+        
+        # Save updated list
+        manager.dialog_data["voice_message_ids"] = voice_message_ids
         
         await callback.answer("✅ Готово!")
         
     except Exception as e:
-        await callback.answer("❌ Ошибка при генерации голоса. Попробуйте прочитать текстом.")
+        await callback.answer("❌ Ошибка")
+        await manager.event.answer("❌ Ошибка при генерации голоса. Попробуйте прочитать текстом.")
+
+
+async def cleanup_voice_messages(manager: DialogManager):
+    """Delete all voice messages sent in this dialog"""
+    voice_message_ids = manager.dialog_data.get("voice_message_ids", [])
+    
+    if voice_message_ids:
+        for msg_id in voice_message_ids:
+            try:
+                await manager.event.bot.delete_message(
+                    chat_id=manager.event.from_user.id,
+                    message_id=msg_id
+                )
+            except Exception:
+                # Message may already be deleted or inaccessible
+                pass
+        
+        # Clear the list
+        manager.dialog_data["voice_message_ids"] = []
+
+
+async def on_to_menu(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Handler for returning to main menu - cleanup voice messages"""
+    await cleanup_voice_messages(manager)
+    # Continue with default Start behavior
+    await manager.start(MainMenuSG.menu)
 
 
 # Dialog definition
@@ -372,10 +416,10 @@ analysis_dialog = Dialog(
                 state=DreamAnalysisSG.recommendations,
             ),
         ),
-        Start(
-            Const("🏠 В главное меню"),
-            id="to_menu",
-            state=MainMenuSG.menu,
+        Button(
+            Const("🏠 Главное меню"),
+            id="to_menu_1",
+            on_click=on_to_menu,
         ),
         state=DreamAnalysisSG.interpretation,
         getter=get_analysis_data,
@@ -395,10 +439,10 @@ analysis_dialog = Dialog(
                 state=DreamAnalysisSG.interpretation,
             ),
         ),
-        Start(
-            Const("🏠 В главное меню"),
-            id="to_menu",
-            state=MainMenuSG.menu,
+        Button(
+            Const("🏠 Главное меню"),
+            id="to_menu_2",
+            on_click=on_to_menu,
         ),
         state=DreamAnalysisSG.recommendations,
         getter=get_analysis_data,

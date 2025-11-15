@@ -41,3 +41,4 @@ class AboutSG(StatesGroup):
 
 class SettingsSG(StatesGroup):
     main = State()
+    voice = State()

@@ -34,7 +34,7 @@ async def cmd_start(message: Message, dialog_manager: DialogManager):
         await message.answer(f"❌ Ошибка подключения к серверу: {str(e)}")
 
 
-@router.message(Command("help"))
-async def cmd_help(message: Message, dialog_manager: DialogManager):
-    """Handle /help command - opens About dialog"""
+@router.message(Command("about"))
+async def cmd_about(message: Message, dialog_manager: DialogManager):
+    """Handle /about command - opens About dialog"""
     await dialog_manager.start(AboutSG.info, mode=StartMode.RESET_STACK)

@@ -6,6 +6,7 @@ from aiogram_dialog.widgets.kbd import (
     Row,
     Select,
     ScrollingGroup,
+    StubScroll,
     SwitchTo,
 )
 from aiogram_dialog.widgets.text import Const, Format
@@ -196,7 +197,6 @@ history_dialog = Dialog(
         Format("📚 <b>ИСТОРИЯ СНОВ</b>\n"),
         Format("Выбери сон, чтобы посмотреть его разбор:\n", when="has_dreams"),
         Format("<i>У тебя пока нет сохранённых снов.\nРасскажи мне о своём первом сне!</i>\n", when=lambda data, widget, manager: not data.get("has_dreams")),
-        Format("<i>Всего записей: {total}</i>\n\n", when="has_dreams"),
         ScrollingGroup(
             Select(
                 Format("{item[0]}"),
@@ -208,9 +208,10 @@ history_dialog = Dialog(
             id="dreams_scroll",
             width=1,
             height=5,
+            hide_on_single_page=True,
             when="has_dreams",
         ),
-        Cancel(Const("◀️ Главное меню")),
+        Cancel(Const("🏠 Главное меню")),
         state=HistorySG.list,
         getter=get_dreams_list,
     ),

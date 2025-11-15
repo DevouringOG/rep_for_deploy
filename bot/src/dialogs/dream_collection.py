@@ -20,21 +20,16 @@ from src.texts import ERROR_TEXT, PROCESSING_TEXT
 # Texts
 COLLECT_DREAM_TEXT = """
 🌙 <b>Расскажи о своём сне</b>
+Расскажи всё, что помнишь — любые детали важны.
 
-Опиши его максимально подробно:
-• Что происходило?
-• Кто был рядом?
-• Какие эмоции испытывал?
-
-📝 Отправь текст или 🎤 голосовое сообщение.
+Можешь написать <b>текстом</b>📝 или записать <b>голосовое сообщение</b>🎤.
 """
 
 CHOOSE_MODE_TEXT = """
 ⚙️ <b>Выбери режим анализа</b>
 
-<b>Быстрый и краткий</b> — основные выводы
-
-<b>Глубокий анализ</b> — подробный разбор
+<b>- Быстрый и краткий</b> — основные выводы
+<b>- Глубокий анализ</b> — подробный разбор
 """
 
 QUESTION_EMOTIONS_TEXT = """
@@ -179,7 +174,7 @@ async def on_voice_message(
         # Сохраняем распознанный текст
         manager.dialog_data["dream_text"] = recognized_text
         
-        await message.answer(f"✅ Распознано: {recognized_text[:100]}...")
+        await message.answer(f"✅ Распознано: {recognized_text}.")
         await manager.switch_to(DreamCollectionSG.choose_mode)
         
     except Exception as e:
@@ -418,13 +413,13 @@ dream_collection_dialog = Dialog(
             func=on_voice_message,
             content_types=[ContentType.VOICE],
         ),
-        Cancel(Const("◀️ Отмена")),
+        Cancel(Const("◀️ Назад")),
         state=DreamCollectionSG.collect_dream,
     ),
     # Window 2: Choose mode
     Window(
         Const(CHOOSE_MODE_TEXT),
-        Column(
+        Row(
             Button(
                 Const("⚡ Быстрый и краткий"),
                 id="quick",
@@ -433,6 +428,8 @@ dream_collection_dialog = Dialog(
             Button(
                 Const("🔍 Глубокий анализ"), id="deep", on_click=on_deep_mode
             ),
+        ),
+        Column(
             SwitchTo(
                 Const("◀️ Изменить описание сна"),
                 id="back_to_dream",
@@ -455,7 +452,7 @@ dream_collection_dialog = Dialog(
             width=3,
         ),
         Button(
-            Const("✅ Далее"),
+            Const("✅ Продолжить"),
             id="emotions_done",
             on_click=on_emotions_done,
         ),
@@ -531,7 +528,7 @@ dream_collection_dialog = Dialog(
             width=3,
         ),
         Button(
-            Const("✅ Далее"), id="themes_done", on_click=on_themes_done
+            Const("✅ Продолжить"), id="themes_done", on_click=on_themes_done
         ),
         Row(
             SwitchTo(

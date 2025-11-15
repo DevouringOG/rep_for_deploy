@@ -1,6 +1,6 @@
 from aiogram.types import CallbackQuery
 from aiogram_dialog import Dialog, DialogManager, Window
-from aiogram_dialog.widgets.kbd import Button, Column, Start
+from aiogram_dialog.widgets.kbd import Button, Column, Start, Row
 from aiogram_dialog.widgets.text import Const, Format
 
 from src.api_client import APIClient
@@ -31,7 +31,7 @@ async def get_user_data(dialog_manager: DialogManager, **kwargs):
 
 main_menu_dialog = Dialog(
     Window(
-        Format("👋 <b>Привет, {user_name}!</b>\n"),
+        Format("👋 <b>Привет, {user_name}!</b>"),
         Format("{welcome_text}"),
         Column(
             Start(
@@ -44,17 +44,19 @@ main_menu_dialog = Dialog(
                 id="history",
                 state=HistorySG.list,
             ),
-            Start(
-                Const("⚙️ Настройки"),
-                id="settings",
-                state=SettingsSG.main,
-            ),
-            Start(
-                Const("ℹ️ О боте"),
-                id="about",
-                state=AboutSG.info,
-            ),
         ),
+            Row(
+                Start(
+                    Const("⚙️ Настройки"),
+                    id="settings",
+                    state=SettingsSG.main,
+                ),
+                Start(
+                    Const("ℹ️ О боте"),
+                    id="about",
+                    state=AboutSG.info,
+                ),
+            ),
         getter=get_user_data,
         state=MainMenuSG.menu,
     ),
