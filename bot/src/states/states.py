@@ -6,8 +6,6 @@ class MainMenuSG(StatesGroup):
 
 
 class OnboardingSG(StatesGroup):
-    save_consent = State()
-    voice_consent = State()
     ask_name = State()
     ask_age = State()
 
@@ -27,7 +25,6 @@ class DreamAnalysisSG(StatesGroup):
     summary = State()
     interpretation = State()
     recommendations = State()
-    rating = State()
 
 
 class HistorySG(StatesGroup):

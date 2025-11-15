@@ -47,7 +47,6 @@ services:
       - TELEGRAM_BOT_TOKEN=8012464002:AAFFN0TGnDYtrPBm1NWDs7MIvLTEkwPD8dA
       - DATABASE_URL=postgresql+asyncpg://dreambook:dreambook_password@postgres:5432/dreambot
       - API_BASE_URL=http://api:8000
-      - WEBHOOK_URL=${WEBHOOK_URL}
     volumes:
       - ./bot:/app
     command: python bot.py

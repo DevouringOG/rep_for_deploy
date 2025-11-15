@@ -158,12 +158,12 @@ class DreamRepository:
         )
         await self.session.commit()
 
-    async def update_rating(self, dream_id: int, rating: int) -> None:
-        """Update dream rating"""
+    async def update_mode(self, dream_id: int, mode: str) -> None:
+        """Update dream analysis mode"""
         await self.session.execute(
             update(Dream)
             .where(Dream.id == dream_id)
-            .values(rating=rating, updated_at=datetime.utcnow())
+            .values(mode=mode, updated_at=datetime.utcnow())
         )
         await self.session.commit()
 

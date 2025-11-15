@@ -38,7 +38,7 @@ async def main():
     # Initialize bot and dispatcher
     bot = Bot(
         token=settings.telegram_bot_token.get_secret_value(),
-        default=DefaultBotProperties(parse_mode=ParseMode.MARKDOWN),
+        default=DefaultBotProperties(parse_mode=ParseMode.HTML),
     )
 
     storage = MemoryStorage()

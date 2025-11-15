@@ -83,9 +83,8 @@ async def on_back_to_list(
 history_dialog = Dialog(
     # Window 1: Dreams list
     Window(
-        Format(
-            "📚 **История снов** (всего: {total})\n\nВыбери сон для просмотра:"
-        ),
+        Format("📚 <b>ИСТОРИЯ СНОВ</b>\n\n<i>Всего записей: {total}</i>\n"),
+        Const("<b>Выбери сон для просмотра:</b>\n"),
         ScrollingGroup(
             Select(
                 Format("{item[0]}"),
@@ -104,10 +103,9 @@ history_dialog = Dialog(
     ),
     # Window 2: Dream details
     Window(
-        Format("🌙 **Сон от {date}**\n\n"),
-        Format("**Описание:**\n{dream_text}\n\n"),
-        Format("**Краткий разбор:**\n{summary}\n\n"),
-        Format("**Оценка:** {rating}"),
+        Format("🌙 <b>СОН ОТ</b> <i>{date}</i>\n"),
+        Format("<b>📝 Описание:</b>\n<i>{dream_text}</i>\n\n"),
+        Format("<b>📋 Краткий разбор:</b>\n{summary}\n"),
         Button(
             Const("◀️ К списку"), id="back_to_list", on_click=on_back_to_list
         ),

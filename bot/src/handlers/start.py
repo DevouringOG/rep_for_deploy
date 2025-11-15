@@ -29,5 +29,5 @@ async def cmd_start(message: Message, dialog_manager: DialogManager, session):
         # Start onboarding
         await message.answer(WELCOME_TEXT)
         await dialog_manager.start(
-            OnboardingSG.save_consent, mode=StartMode.RESET_STACK
+            OnboardingSG.ask_name, mode=StartMode.RESET_STACK
         )

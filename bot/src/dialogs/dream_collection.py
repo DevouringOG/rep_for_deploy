@@ -18,7 +18,7 @@ from src.texts import ERROR_TEXT, PROCESSING_TEXT
 
 # Texts
 COLLECT_DREAM_TEXT = """
-🌙 **Расскажи о своём сне**
+🌙 <b>Расскажи о своём сне</b>
 
 Опиши его максимально подробно:
 • Что происходило?
@@ -29,41 +29,41 @@ COLLECT_DREAM_TEXT = """
 """
 
 CHOOSE_MODE_TEXT = """
-⚙️ **Выбери режим анализа**
+⚙️ <b>Выбери режим анализа</b>
 
-**Быстрый и краткий** — за пару минут получишь основные выводы
+<b>Быстрый и краткий</b> — основные выводы
 
-**Глубокий анализ** — подробный разбор с дополнительными вопросами (5-7 минут)
+<b>Глубокий анализ</b> — подробный разбор
 """
 
 QUESTION_EMOTIONS_TEXT = """
-😊 **Какие эмоции ты испытывал во сне?**
+<b>Какие эмоции ты испытывал во сне?</b>
 
 Можешь выбрать несколько вариантов.
 """
 
 QUESTION_IMAGE_TEXT = """
-🖼️ **Какой образ или сцена больше всего запомнились?**
+🖼️ <b>Какой образ или сцена больше всего запомнились?</b>
 
 Опиши самый яркий момент сна.
 """
 
 QUESTION_REPEAT_TEXT = """
-🔄 **Этот сон повторяется?**
+🔄 <b>Этот сон повторяется?</b>
 
 Видел ли ты что-то похожее раньше?
 """
 
 QUESTION_THEMES_TEXT = """
-📖 **Какие жизненные темы сейчас актуальны?**
+📖 <b>Какие жизненные темы сейчас актуальны?</b>
 
 Выбери всё, что сейчас важно для тебя.
 """
 
 QUESTION_DETAILS_TEXT = """
-✨ **Есть ли ещё детали, которые хочешь добавить?**
+✨ <b>Есть ли ещё детали, которые хочешь добавить?</b>
 
-Любые подробности, которые кажутся важными.
+Можешь написать любые подробности, которые кажутся важными.
 """
 
 
@@ -73,9 +73,7 @@ EMOTIONS = [
     ("😢", "Грусть"),
     ("😨", "Страх"),
     ("😡", "Гнев"),
-    ("😮", "Удивление"),
-    ("😌", "Спокойствие"),
-    ("😰", "Тревога"),
+    ("", "Тревога"),
     ("😍", "Любовь"),
 ]
 
@@ -85,8 +83,6 @@ LIFE_THEMES = [
     ("relationships", "Отношения"),
     ("family", "Семья"),
     ("health", "Здоровье"),
-    ("money", "Финансы"),
-    ("self", "Самопознание"),
     ("future", "Будущее"),
     ("past", "Прошлое"),
 ]
@@ -304,7 +300,14 @@ async def analyze_dream(manager: DialogManager):
             manager.dialog_data["result"] = result
 
         # Go to analysis display
-        await manager.start(DreamAnalysisSG.summary, data={"result": result})
+        await manager.start(
+            DreamAnalysisSG.summary, 
+            data={
+                "result": result, 
+                "dream_id": dream_id,
+                "mode": mode,
+            }
+        )
 
     except Exception as e:
         # Short error message to avoid MESSAGE_TOO_LONG
@@ -348,18 +351,18 @@ dream_collection_dialog = Dialog(
                 item_id_getter=lambda x: str(EMOTIONS.index(x)),
                 items=EMOTIONS,
             ),
-            width=2,
+            width=3,
         ),
         Row(
             Button(
-                Const("✅ Готово"),
-                id="emotions_done",
-                on_click=on_emotions_done,
-            ),
-            Button(
-                Const("⏭️ Пропустить"),
+                Const("Пропустить"),
                 id="skip_emotions",
                 on_click=on_skip_emotions,
+            ),
+            Button(
+                Const("Далее"),
+                id="emotions_done",
+                on_click=on_emotions_done,
             ),
         ),
         state=DreamCollectionSG.question_emotions,
@@ -372,25 +375,25 @@ dream_collection_dialog = Dialog(
             id="image_input",
             on_success=on_image_text,
         ),
-        Button(Const("⏭️ Пропустить"), id="skip_image", on_click=on_skip_image),
+        Button(Const(" Пропустить"), id="skip_image", on_click=on_skip_image),
         state=DreamCollectionSG.question_image,
     ),
     # Window 5: Recurring
     Window(
         Const(QUESTION_REPEAT_TEXT),
-        Column(
+        Row(
             Button(Const("✅ Да"), id="repeat_yes", on_click=on_repeat_yes),
-            Button(Const("❌ Нет"), id="repeat_no", on_click=on_repeat_no),
             Button(
                 Const("🤔 Не уверен"),
                 id="repeat_unsure",
                 on_click=on_repeat_unsure,
             ),
-            Button(
-                Const("⏭️ Пропустить"),
-                id="skip_repeat",
-                on_click=on_skip_repeat,
-            ),
+            Button(Const("❌ Нет"), id="repeat_no", on_click=on_repeat_no),
+        ),
+        Button(
+            Const(" Пропустить"),
+            id="skip_repeat",
+            on_click=on_skip_repeat,
         ),
         state=DreamCollectionSG.question_repeat,
     ),
@@ -405,16 +408,16 @@ dream_collection_dialog = Dialog(
                 item_id_getter=lambda x: x[0],
                 items=LIFE_THEMES,
             ),
-            width=2,
+            width=3,
         ),
         Row(
             Button(
-                Const("✅ Готово"), id="themes_done", on_click=on_themes_done
-            ),
-            Button(
-                Const("⏭️ Пропустить"),
+                Const(" Пропустить"),
                 id="skip_themes",
                 on_click=on_skip_themes,
+            ),
+            Button(
+                Const("Далее"), id="themes_done", on_click=on_themes_done
             ),
         ),
         state=DreamCollectionSG.question_themes,
@@ -428,7 +431,7 @@ dream_collection_dialog = Dialog(
             on_success=on_details_text,
         ),
         Button(
-            Const("⏭️ Пропустить"), id="skip_details", on_click=on_skip_details
+            Const(" Пропустить"), id="skip_details", on_click=on_skip_details
         ),
         state=DreamCollectionSG.question_details,
     ),

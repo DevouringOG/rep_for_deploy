@@ -1,14 +1,16 @@
 
+from aiogram.types import CallbackQuery
 from aiogram_dialog import Dialog, DialogManager, Window
-from aiogram_dialog.widgets.kbd import Column, Start
+from aiogram_dialog.widgets.kbd import Button, Column, Start
 from aiogram_dialog.widgets.text import Const, Format
 
 from src.states.states import AboutSG, DreamCollectionSG, HistorySG, MainMenuSG
 
 MAIN_MENU_TEXT = """
-🌙 **Главное меню**
+🌙 <b>Главное меню</b>
 
-Выбери действие:
+Привет, {name}! Выбери действие:
+
 """
 
 
@@ -18,6 +20,18 @@ async def get_menu_data(dialog_manager: DialogManager, **kwargs):
     return {
         "name": user.first_name or user.username or "друг",
     }
+
+
+async def on_exit(
+    callback: CallbackQuery, button: Button, manager: DialogManager
+):
+    """Handle exit from bot"""
+    await callback.message.answer(
+        "👋 <b>До свидания!</b>\n\n"
+        "Буду рад снова помочь тебе с толкованием снов.\n\n"
+        "<i>Для возврата нажми</i> /start"
+    )
+    await manager.done()
 
 
 main_menu_dialog = Dialog(
@@ -38,6 +52,11 @@ main_menu_dialog = Dialog(
                 Const("ℹ️ О боте"),
                 id="about",
                 state=AboutSG.info,
+            ),
+            Button(
+                Const("❌ Выйти"),
+                id="exit",
+                on_click=on_exit,
             ),
         ),
         state=MainMenuSG.menu,
