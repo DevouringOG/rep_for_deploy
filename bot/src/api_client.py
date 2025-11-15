@@ -169,3 +169,31 @@ class APIClient:
                 f"{self.base_url}/api/v1/dreams/{dream_id}"
             )
             response.raise_for_status()
+
+    # ============= SPEECH METHODS =============
+
+    async def recognize_speech(self, audio_file_path: str) -> str:
+        """
+        Recognize speech from audio file
+
+        Args:
+            audio_file_path: Path to audio file
+
+        Returns:
+            Recognized text
+
+        Raises:
+            HTTPException: If recognition fails
+        """
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            with open(audio_file_path, 'rb') as audio_file:
+                files = {
+                    'audio': ('voice.ogg', audio_file, 'audio/ogg;codecs=opus')
+                }
+                response = await client.post(
+                    f"{self.base_url}/api/v1/speech/recognize",
+                    files=files
+                )
+                response.raise_for_status()
+                data = response.json()
+                return data['text']

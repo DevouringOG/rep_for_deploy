@@ -11,7 +11,7 @@ from src.database.engine import init_db
 from src.gigachat_client import call_gigachat
 from src.models import DreamRequest, DreamResponse
 from src.prompt_builder import build_prompt
-from src.routers import users_router, dreams_router
+from src.routers import users_router, dreams_router, speech_router
 
 settings = parse_config()
 
@@ -41,6 +41,7 @@ app.add_middleware(
 # Include routers
 app.include_router(users_router)
 app.include_router(dreams_router)
+app.include_router(speech_router)
 
 
 @app.post("/api/v1/interpret-dream", response_model=DreamResponse)

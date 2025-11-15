@@ -16,6 +16,14 @@ class GigaChatConfig(BaseModel):
     scope: str = "GIGACHAT_API_PERS"
 
 
+class SaluteSpeechConfig(BaseModel):
+    oauth_url: HttpUrl
+    base_url: HttpUrl
+    auth_key: SecretStr
+    scope: str = "SALUTE_SPEECH_PERS"
+    token_cache_minutes: int
+
+
 class PromptsConfig(BaseModel):
     system_base: str
     instruction_short: str
@@ -38,6 +46,7 @@ class DatabaseConfig(BaseModel):
 
 class Config(BaseModel):
     gigachat: GigaChatConfig
+    salutespeech: SaluteSpeechConfig
     prompts: PromptsConfig
     validation: ValidationConfig
     app: AppConfig
@@ -56,11 +65,17 @@ def parse_config() -> Config:
     raw_dict = settings.to_dict()
     config_dict = {k.lower(): v for k, v in raw_dict.items()}
 
-    auth_key = os.getenv("GIGACHAT_AUTH_KEY")
-    if not auth_key:
+    # GigaChat auth key
+    gigachat_auth_key = os.getenv("GIGACHAT_AUTH_KEY")
+    if not gigachat_auth_key:
         raise ValueError("GIGACHAT_AUTH_KEY not found in environment variables")
+    config_dict["gigachat"]["auth_key"] = gigachat_auth_key
 
-    config_dict["gigachat"]["auth_key"] = auth_key
+    # SaluteSpeech auth key
+    salutespeech_auth_key = os.getenv("SALUTE_SPEECH_AUTH_KEY")
+    if not salutespeech_auth_key:
+        raise ValueError("SALUTE_SPEECH_AUTH_KEY not found in environment variables")
+    config_dict["salutespeech"]["auth_key"] = salutespeech_auth_key
 
     return Config.model_validate(config_dict)
 

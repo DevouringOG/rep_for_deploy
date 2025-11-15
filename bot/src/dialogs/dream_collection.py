@@ -1,7 +1,7 @@
 
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, Message, ContentType
 from aiogram_dialog import Dialog, DialogManager, Window
-from aiogram_dialog.widgets.input import TextInput
+from aiogram_dialog.widgets.input import MessageInput, TextInput
 from aiogram_dialog.widgets.kbd import (
     Button,
     Cancel,
@@ -26,7 +26,7 @@ COLLECT_DREAM_TEXT = """
 • Кто был рядом?
 • Какие эмоции испытывал?
 
-Можешь отправить текст или голосовое сообщение.
+📝 Отправь текст или 🎤 голосовое сообщение.
 """
 
 CHOOSE_MODE_TEXT = """
@@ -122,6 +122,92 @@ async def on_dream_text(
 
     manager.dialog_data["dream_text"] = text
     await manager.switch_to(DreamCollectionSG.choose_mode)
+
+
+async def on_voice_message(
+    message: Message, widget: MessageInput, manager: DialogManager
+):
+    """Handle voice message input"""
+    if not message.voice:
+        return
+    
+    # Проверка длительности (макс 60 секунд)
+    if message.voice.duration > 60:
+        await message.answer(
+            "⏱ Голосовое сообщение слишком длинное!\n\n"
+            "Максимальная длительность: 1 минута.\n"
+            "Запишите более короткое сообщение или напишите текстом."
+        )
+        return
+    
+    # Проверка размера (макс 2 МБ)
+    if message.voice.file_size and message.voice.file_size > 2 * 1024 * 1024:
+        await message.answer(
+            "📦 Файл слишком большой (больше 2 МБ).\n\n"
+            "Попробуйте записать более короткое сообщение."
+        )
+        return
+    
+    try:
+        # Показываем индикатор обработки
+        await message.answer("🎤 Распознаю голос...")
+        
+        # Скачиваем голосовое сообщение
+        file = await message.bot.get_file(message.voice.file_id)
+        file_path = f"/tmp/voice_{message.voice.file_id}.ogg"
+        await message.bot.download_file(file.file_path, file_path)
+        
+        # Распознаем речь через API
+        api_client = APIClient()
+        recognized_text = await api_client.recognize_speech(file_path)
+        
+        # Удаляем временный файл
+        import os
+        os.remove(file_path)
+        
+        # Проверяем минимальную длину
+        if len(recognized_text) < 10:
+            await message.answer(
+                "❌ Не удалось распознать достаточно текста.\n\n"
+                "Попробуйте:\n"
+                "• Говорить громче и четче\n"
+                "• Записать заново\n"
+                "• Написать текстом"
+            )
+            return
+        
+        # Сохраняем распознанный текст
+        manager.dialog_data["dream_text"] = recognized_text
+        
+        await message.answer(f"✅ Распознано: {recognized_text[:100]}...")
+        await manager.switch_to(DreamCollectionSG.choose_mode)
+        
+    except Exception as e:
+        error_msg = str(e)
+        
+        if "413" in error_msg or "размер" in error_msg.lower():
+            await message.answer(
+                "📦 Файл слишком большой.\n\n"
+                "Запишите более короткое сообщение."
+            )
+        elif "504" in error_msg or "timeout" in error_msg.lower():
+            await message.answer(
+                "⏱ Голосовое сообщение слишком длинное.\n\n"
+                "Максимум 1 минута. Попробуйте короче или напишите текстом."
+            )
+        elif "422" in error_msg or "распознать" in error_msg.lower():
+            await message.answer(
+                "🎤 Не удалось распознать речь.\n\n"
+                "Попробуйте:\n"
+                "• Говорить четче\n"
+                "• Записать заново\n"
+                "• Написать текстом"
+            )
+        else:
+            await message.answer(
+                "❌ Ошибка при распознавании голоса.\n\n"
+                "Попробуйте написать текстом или записать заново."
+            )
 
 
 async def on_image_text(
@@ -327,6 +413,10 @@ dream_collection_dialog = Dialog(
         TextInput(
             id="dream_input",
             on_success=on_dream_text,
+        ),
+        MessageInput(
+            func=on_voice_message,
+            content_types=[ContentType.VOICE],
         ),
         Cancel(Const("◀️ Отмена")),
         state=DreamCollectionSG.collect_dream,

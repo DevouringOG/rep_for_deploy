@@ -27,6 +27,7 @@ services:
       - "8000:8000"
     environment:
       - GIGACHAT_AUTH_KEY=${GIGACHAT_AUTH_KEY}
+      - SALUTE_SPEECH_AUTH_KEY=${SALUTE_SPEECH_AUTH_KEY}
     volumes:
       - ./api:/app
     command: uvicorn src.api:app --host 0.0.0.0 --port 8000 --reload
