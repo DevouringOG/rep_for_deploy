@@ -301,8 +301,22 @@ async def analyze_dream(manager: DialogManager):
         )
 
     except Exception as e:
-        # Short error message to avoid MESSAGE_TOO_LONG
-        await manager.event.answer(ERROR_TEXT)
+        error_msg = str(e)
+        
+        # Provide user-friendly error messages
+        if "504" in error_msg or "timeout" in error_msg.lower():
+            await manager.event.answer(
+                "⏱ AI сервис не успел обработать запрос.\n\n"
+                "Попробуйте еще раз или сократите описание сна."
+            )
+        elif "500" in error_msg:
+            await manager.event.answer(
+                "❌ Произошла ошибка при анализе сна.\n\n"
+                "Попробуйте еще раз через несколько секунд."
+            )
+        else:
+            # Generic error message
+            await manager.event.answer(ERROR_TEXT)
 
 
 # Dialog definition

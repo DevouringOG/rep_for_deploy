@@ -98,9 +98,21 @@ async def create_dream(
     
     except HTTPException:
         raise
-    except Exception as e:
+    except json.JSONDecodeError as e:
         raise HTTPException(
-            status_code=500, detail=f"Failed to interpret dream: {str(e)}"
+            status_code=500, 
+            detail=f"Не удалось обработать ответ AI (некорректный JSON): {str(e)}"
+        )
+    except Exception as e:
+        error_msg = str(e)
+        if "timeout" in error_msg.lower():
+            raise HTTPException(
+                status_code=504,
+                detail="AI сервис не успел обработать запрос. Попробуйте еще раз."
+            )
+        raise HTTPException(
+            status_code=500, 
+            detail=f"Ошибка при анализе сна: {error_msg}"
         )
     
     # Create dream in database with AI response (save as JSON strings)
