@@ -3,18 +3,30 @@ import re
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
 
 from config import parse_config
+from src.database.engine import init_db
 from src.gigachat_client import call_gigachat
 from src.models import DreamRequest, DreamResponse
 from src.prompt_builder import build_prompt
+from src.routers import users_router, dreams_router
 
 settings = parse_config()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Initialize database on startup"""
+    await init_db()
+    yield
+
 
 app = FastAPI(
     title="DreamBook AI",
     description="Dream interpretation API powered by GigaChat",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -24,6 +36,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Include routers
+app.include_router(users_router)
+app.include_router(dreams_router)
 
 
 @app.post("/api/v1/interpret-dream", response_model=DreamResponse)

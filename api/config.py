@@ -32,11 +32,21 @@ class AppConfig(BaseModel):
     port: int
 
 
+class DatabaseConfig(BaseModel):
+    url: str
+
+
 class Config(BaseModel):
     gigachat: GigaChatConfig
     prompts: PromptsConfig
     validation: ValidationConfig
     app: AppConfig
+    database: DatabaseConfig
+    
+    @property
+    def database_url(self) -> str:
+        """Get database URL"""
+        return self.database.url
 
 
 def parse_config() -> Config:

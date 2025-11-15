@@ -8,7 +8,6 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram_dialog import setup_dialogs
 
 from config import settings
-from src.database.engine import init_db
 from src.dialogs import (
     about_dialog,
     analysis_dialog,
@@ -18,7 +17,6 @@ from src.dialogs import (
     onboarding_dialog,
 )
 from src.handlers import start_router
-from src.middlewares import DbSessionMiddleware
 
 # Configure logging
 logging.basicConfig(
@@ -31,10 +29,6 @@ logger = logging.getLogger(__name__)
 async def main():
     """Main bot entry point"""
 
-    # Initialize database
-    logger.info("Initializing database...")
-    await init_db()
-
     # Initialize bot and dispatcher
     bot = Bot(
         token=settings.telegram_bot_token.get_secret_value(),
@@ -43,9 +37,6 @@ async def main():
 
     storage = MemoryStorage()
     dp = Dispatcher(storage=storage)
-
-    # Setup database middleware
-    dp.update.middleware(DbSessionMiddleware())
 
     # Setup aiogram_dialog
     setup_dialogs(dp)

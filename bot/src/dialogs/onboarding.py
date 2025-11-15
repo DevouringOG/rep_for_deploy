@@ -5,7 +5,7 @@ from aiogram_dialog.widgets.input import TextInput
 from aiogram_dialog.widgets.kbd import Button, SwitchTo
 from aiogram_dialog.widgets.text import Const
 
-from src.database.repositories import UserRepository
+from src.api_client import APIClient
 from src.states.states import MainMenuSG, OnboardingSG
 from src.texts import WELCOME_TEXT
 
@@ -89,15 +89,13 @@ async def on_skip_age(
 
 
 async def save_user_profile(manager: DialogManager):
-    """Save user profile to database"""
+    """Save user profile via API"""
     user_id = manager.event.from_user.id
     username = manager.event.from_user.username
-    session = manager.middleware_data.get("session")
+    api_client = APIClient()
 
-    if session:
-        user_repo = UserRepository(session)
-
-        await user_repo.get_or_create(
+    try:
+        await api_client.update_user(
             telegram_id=user_id,
             username=username,
             nickname=manager.dialog_data.get("name"),
@@ -106,6 +104,9 @@ async def save_user_profile(manager: DialogManager):
             can_process_voice=True,  # Всегда разрешено
             onboarding_completed=True,
         )
+    except Exception as e:
+        # Log error but don't block user
+        print(f"Error saving user profile: {e}")
 
 
 # Dialog definition

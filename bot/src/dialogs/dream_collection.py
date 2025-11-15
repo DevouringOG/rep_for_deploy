@@ -11,8 +11,7 @@ from aiogram_dialog.widgets.kbd import (
 )
 from aiogram_dialog.widgets.text import Const, Format
 
-from src.api_client import DreamAPIClient
-from src.database.repositories import DreamRepository
+from src.api_client import APIClient
 from src.states.states import DreamAnalysisSG, DreamCollectionSG
 from src.texts import ERROR_TEXT, PROCESSING_TEXT
 
@@ -251,7 +250,6 @@ async def on_skip_details(
 async def analyze_dream(manager: DialogManager):
     """Send dream to API and save to database"""
     user_id = manager.event.from_user.id
-    session = manager.middleware_data.get("session")
 
     # Show processing message
     await manager.event.answer(PROCESSING_TEXT)
@@ -266,38 +264,30 @@ async def analyze_dream(manager: DialogManager):
     life_themes = life_themes_str.split(", ") if life_themes_str else None
     most_memorable = manager.dialog_data.get("most_memorable")
 
-    # Call API
-    api_client = DreamAPIClient()
+    # Call API to create dream with analysis
+    api_client = APIClient()
     try:
-        result = await api_client.interpret_dream(
+        # API now handles both creation and analysis in one call
+        dream_data = await api_client.create_dream(
+            telegram_id=user_id,
             dream_text=dream_text,
             mode=mode,
             emotions=emotions,
             memorable_scene=memorable_scene,
             recurring=recurring,
-            life_themes=life_themes,
+            life_themes=life_themes_str,
             most_memorable=most_memorable,
         )
 
-        # Save to database
-        if session:
-            dream_repo = DreamRepository(session)
-            dream_id = await dream_repo.create_dream(
-                user_id=user_id,
-                dream_text=dream_text,
-                mode=mode,
-                emotions=emotions,
-                memorable_scene=memorable_scene,
-                recurring=recurring,
-                life_themes=life_themes_str,
-                most_memorable=most_memorable,
-                summary=result.get("summary"),
-                interpretation=result.get("interpretation"),
-                recommendations=result.get("recommendations"),
-            )
+        dream_id = dream_data["id"]
+        result = {
+            "summary": dream_data.get("summary"),
+            "interpretation": dream_data.get("interpretation"),
+            "recommendations": dream_data.get("recommendations"),
+        }
 
-            manager.dialog_data["dream_id"] = dream_id
-            manager.dialog_data["result"] = result
+        manager.dialog_data["dream_id"] = dream_id
+        manager.dialog_data["result"] = result
 
         # Go to analysis display
         await manager.start(

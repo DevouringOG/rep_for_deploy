@@ -3,8 +3,7 @@ from aiogram_dialog import Dialog, DialogManager, Window
 from aiogram_dialog.widgets.kbd import Button, Cancel, Row, Start, SwitchTo
 from aiogram_dialog.widgets.text import Const, Format
 
-from src.api_client import DreamAPIClient
-from src.database.repositories import DreamRepository
+from src.api_client import APIClient
 from src.states.states import DreamAnalysisSG, MainMenuSG
 from src.texts import PROCESSING_TEXT
 
@@ -51,42 +50,21 @@ async def on_switch_mode(
     # Show processing message
     await manager.event.answer(PROCESSING_TEXT)
     
-    # Get dream data from database
-    session = manager.middleware_data.get("session")
-    if not session:
-        await callback.answer("❌ Ошибка подключения к базе данных")
-        return
-    
-    dream_repo = DreamRepository(session)
-    dream = await dream_repo.get_dream(dream_id)
-    
-    if not dream:
-        await callback.answer("❌ Сон не найден")
-        return
-    
-    # Call API for reanalysis
-    api_client = DreamAPIClient()
+    # Call API to reanalyze with new mode
+    api_client = APIClient()
     try:
-        result = await api_client.interpret_dream(
-            dream_text=dream.dream_text,
-            mode=new_mode,
-            emotions=dream.emotions,
-            memorable_scene=dream.memorable_scene,
-            recurring=dream.recurring,
-            life_themes=dream.life_themes.split(", ") if dream.life_themes else None,
-            most_memorable=dream.most_memorable,
-        )
-        
-        # Update dream in database
-        await dream_repo.update_analysis(
+        # Update dream with reanalysis (PATCH endpoint triggers reanalysis)
+        updated_dream = await api_client.update_dream(
             dream_id=dream_id,
-            summary=result.get("summary"),
-            interpretation=result.get("interpretation"),
-            recommendations=result.get("recommendations"),
+            mode=new_mode,
         )
         
-        # Update mode
-        await dream_repo.update_mode(dream_id, new_mode)
+        # Extract result
+        result = {
+            "summary": updated_dream.get("summary"),
+            "interpretation": updated_dream.get("interpretation"),
+            "recommendations": updated_dream.get("recommendations"),
+        }
         
         # Update dialog data
         manager.start_data["result"] = result

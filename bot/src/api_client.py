@@ -5,58 +5,170 @@ import httpx
 from config import settings
 
 
-class DreamAPIClient:
-    """Client for DreamBook API"""
+class APIClient:
+    """Universal client for DreamBook API"""
 
     def __init__(self):
-        self.base_url = settings.api_base_url
-        self.timeout = 120.0  # GigaChat can take longer
+        self.base_url = settings.api_base_url.rstrip("/")
+        self.timeout = 120.0
 
-    async def interpret_dream(
+    # ============= USER METHODS =============
+
+    async def create_or_get_user(
         self,
-        dream_text: str,
-        mode: str = "detailed",
-        emotions: Optional[str] = None,
-        memorable_scene: Optional[str] = None,
-        recurring: Optional[str] = None,
-        life_themes: Optional[list[str]] = None,
-        most_memorable: Optional[str] = None,
+        telegram_id: int,
+        username: Optional[str] = None,
+        nickname: Optional[str] = None,
+        age: Optional[int] = None,
+        can_save_dreams: bool = True,
+        can_process_voice: bool = True,
+        onboarding_completed: bool = False,
     ) -> dict:
-        """
-        Call API to interpret dream
-
-        Returns:
-            dict with keys: summary, interpretation, recommendations
-        """
-        payload = {
-            "dream_text": dream_text,
-            "mode": mode,
-        }
-
-        # Add context if provided
-        context = {}
-        if emotions:
-            context["emotions"] = emotions
-        if memorable_scene:
-            context["memorable_scene"] = memorable_scene
-        if recurring:
-            context["recurring"] = recurring
-        if life_themes:
-            context["life_themes"] = life_themes
-        if most_memorable:
-            context["most_memorable"] = most_memorable
-
-        if context:
-            payload["context"] = context
-
+        """Create or get user"""
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             response = await client.post(
-                f"{self.base_url}/api/v1/interpret-dream",
-                json=payload,
+                f"{self.base_url}/api/v1/users",
+                json={
+                    "telegram_id": telegram_id,
+                    "username": username,
+                    "nickname": nickname,
+                    "age": age,
+                    "can_save_dreams": can_save_dreams,
+                    "can_process_voice": can_process_voice,
+                    "onboarding_completed": onboarding_completed,
+                },
             )
             response.raise_for_status()
             return response.json()
 
+    async def get_user(self, telegram_id: int) -> dict:
+        """Get user by Telegram ID"""
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            response = await client.get(
+                f"{self.base_url}/api/v1/users/{telegram_id}"
+            )
+            response.raise_for_status()
+            return response.json()
 
-# Global instance
-api_client = DreamAPIClient()
+    async def update_user(
+        self,
+        telegram_id: int,
+        username: Optional[str] = None,
+        nickname: Optional[str] = None,
+        age: Optional[int] = None,
+        can_save_dreams: Optional[bool] = None,
+        can_process_voice: Optional[bool] = None,
+        onboarding_completed: Optional[bool] = None,
+    ) -> dict:
+        """Update user profile"""
+        update_data = {}
+        if username is not None:
+            update_data["username"] = username
+        if nickname is not None:
+            update_data["nickname"] = nickname
+        if age is not None:
+            update_data["age"] = age
+        if can_save_dreams is not None:
+            update_data["can_save_dreams"] = can_save_dreams
+        if can_process_voice is not None:
+            update_data["can_process_voice"] = can_process_voice
+        if onboarding_completed is not None:
+            update_data["onboarding_completed"] = onboarding_completed
+
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            response = await client.patch(
+                f"{self.base_url}/api/v1/users/{telegram_id}",
+                json=update_data,
+            )
+            response.raise_for_status()
+            return response.json()
+
+    # ============= DREAM METHODS =============
+
+    async def create_dream(
+        self,
+        telegram_id: int,
+        dream_text: str,
+        mode: str = "short",
+        emotions: Optional[str] = None,
+        memorable_scene: Optional[str] = None,
+        recurring: Optional[str] = None,
+        life_themes: Optional[str] = None,
+        most_memorable: Optional[str] = None,
+    ) -> dict:
+        """Create a new dream with AI interpretation"""
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            response = await client.post(
+                f"{self.base_url}/api/v1/dreams",
+                json={
+                    "telegram_id": telegram_id,
+                    "dream_text": dream_text,
+                    "mode": mode,
+                    "emotions": emotions,
+                    "memorable_scene": memorable_scene,
+                    "recurring": recurring,
+                    "life_themes": life_themes,
+                    "most_memorable": most_memorable,
+                },
+            )
+            response.raise_for_status()
+            return response.json()
+
+    async def get_dream(self, dream_id: int) -> dict:
+        """Get dream by ID"""
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            response = await client.get(
+                f"{self.base_url}/api/v1/dreams/{dream_id}"
+            )
+            response.raise_for_status()
+            return response.json()
+
+    async def get_user_dreams(
+        self, telegram_id: int, limit: int = 10, offset: int = 0
+    ) -> dict:
+        """Get user's dreams with pagination"""
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            response = await client.get(
+                f"{self.base_url}/api/v1/dreams/user/{telegram_id}",
+                params={"limit": limit, "offset": offset},
+            )
+            response.raise_for_status()
+            return response.json()
+
+    async def update_dream(
+        self,
+        dream_id: int,
+        mode: Optional[str] = None,
+        summary: Optional[str] = None,
+        interpretation: Optional[str] = None,
+        recommendations: Optional[str] = None,
+        rating: Optional[int] = None,
+    ) -> dict:
+        """Update dream (e.g., reanalyze with different mode)"""
+        update_data = {}
+        if mode is not None:
+            update_data["mode"] = mode
+        if summary is not None:
+            update_data["summary"] = summary
+        if interpretation is not None:
+            update_data["interpretation"] = interpretation
+        if recommendations is not None:
+            update_data["recommendations"] = recommendations
+        if rating is not None:
+            update_data["rating"] = rating
+
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            response = await client.patch(
+                f"{self.base_url}/api/v1/dreams/{dream_id}",
+                json=update_data,
+            )
+            response.raise_for_status()
+            return response.json()
+
+    async def delete_dream(self, dream_id: int) -> None:
+        """Delete dream"""
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            response = await client.delete(
+                f"{self.base_url}/api/v1/dreams/{dream_id}"
+            )
+            response.raise_for_status()

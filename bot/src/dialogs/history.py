@@ -8,31 +8,36 @@ from aiogram_dialog.widgets.kbd import (
 )
 from aiogram_dialog.widgets.text import Const, Format
 
-from src.database.repositories import DreamRepository
+from src.api_client import APIClient
 from src.states.states import HistorySG
 
 
 async def get_dreams_list(dialog_manager: DialogManager, **kwargs):
     """Get user's dreams from database"""
     user_id = dialog_manager.event.from_user.id
-    session = dialog_manager.middleware_data.get("session")
 
-    dreams = []
-    if session:
-        dream_repo = DreamRepository(session)
-        dreams = await dream_repo.get_user_dreams(user_id, limit=20)
+    # Get dreams via API
+    api_client = APIClient()
+    try:
+        dreams_data = await api_client.get_user_dreams(
+            telegram_id=user_id, 
+            limit=20
+        )
+        dreams = dreams_data.get("dreams", [])
+    except Exception:
+        dreams = []
 
     # Format dreams for display
-    dreams_data = [
+    formatted_dreams = [
         (
-            f"🌙 {d.created_at.strftime('%d.%m.%Y')} - {d.dream_text[:50]}...",
-            str(d.id),
+            f"🌙 {d['created_at'][:10]} - {d['dream_text'][:50]}...",
+            str(d['id']),
         )
         for d in dreams
     ]
 
     return {
-        "dreams": dreams_data,
+        "dreams": formatted_dreams,
         "total": len(dreams),
     }
 
@@ -40,24 +45,27 @@ async def get_dreams_list(dialog_manager: DialogManager, **kwargs):
 async def get_dream_detail(dialog_manager: DialogManager, **kwargs):
     """Get selected dream details"""
     dream_id = dialog_manager.dialog_data.get("selected_dream_id")
-    session = dialog_manager.middleware_data.get("session")
 
-    if not dream_id or not session:
+    if not dream_id:
         return {"dream_text": "Сон не найден"}
 
-    dream_repo = DreamRepository(session)
-    dream = await dream_repo.get_dream(dream_id)
+    # Get dream via API
+    api_client = APIClient()
+    try:
+        dream = await api_client.get_dream(dream_id)
+    except Exception:
+        return {"dream_text": "Сон не найден"}
 
     if not dream:
         return {"dream_text": "Сон не найден"}
 
     return {
-        "date": dream.created_at.strftime("%d.%m.%Y %H:%M"),
-        "dream_text": dream.dream_text,
-        "summary": dream.summary or "Нет анализа",
-        "interpretation": dream.interpretation or "",
-        "recommendations": dream.recommendations or "",
-        "rating": "⭐" * dream.rating if dream.rating else "Без оценки",
+        "date": dream["created_at"][:16].replace("T", " "),
+        "dream_text": dream.get("dream_text", ""),
+        "summary": dream.get("summary") or "Нет анализа",
+        "interpretation": dream.get("interpretation") or "",
+        "recommendations": dream.get("recommendations") or "",
+        "rating": "⭐" * dream["rating"] if dream.get("rating") else "Без оценки",
     }
 
 
