@@ -8,6 +8,7 @@ from aiogram_dialog.widgets.input import TextInput
 from src.states.states import DreamCollectionSG, DreamAnalysisSG
 from src.database.repositories import DreamRepository
 from src.api_client import DreamAPIClient
+from src.texts import PROCESSING_TEXT, ERROR_TEXT
 
 
 # Texts
@@ -215,6 +216,9 @@ async def analyze_dream(manager: DialogManager):
     user_id = manager.event.from_user.id
     session = manager.middleware_data.get("session")
     
+    # Show processing message
+    await manager.event.answer(PROCESSING_TEXT)
+    
     # Prepare dream data
     dream_text = manager.dialog_data["dream_text"]
     mode = manager.dialog_data.get("mode", "short")
@@ -263,8 +267,7 @@ async def analyze_dream(manager: DialogManager):
         
     except Exception as e:
         # Short error message to avoid MESSAGE_TOO_LONG
-        error_msg = "❌ Ошибка при анализе сна. Попробуй ещё раз."
-        await manager.event.answer(error_msg)
+        await manager.event.answer(ERROR_TEXT)
 
 
 # Dialog definition

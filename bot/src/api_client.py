@@ -8,7 +8,7 @@ class DreamAPIClient:
     
     def __init__(self):
         self.base_url = settings.api_base_url
-        self.timeout = 60.0
+        self.timeout = 120.0  # GigaChat can take longer
     
     async def interpret_dream(
         self,
