@@ -4,6 +4,7 @@ import re
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
+from pydantic import ValidationError
 
 from config import parse_config
 from src.database.engine import init_db
@@ -76,22 +77,22 @@ async def interpret_dream(request: DreamRequest):
                 status_code=500, detail="Failed to parse AI response as JSON"
             )
 
-        # Validate required fields
-        required_fields = ["interpretation", "recommendations"]
-        missing_fields = [
-            field for field in required_fields if field not in parsed_response
-        ]
-
-        if missing_fields:
+        # Validate structure using Pydantic
+        try:
+            from src.models import InterpretationStructure, RecommendationsStructure
+            
+            interpretation_data = InterpretationStructure(**parsed_response["interpretation"])
+            recommendations_data = RecommendationsStructure(**parsed_response["recommendations"])
+            
+            return DreamResponse(
+                interpretation=interpretation_data,
+                recommendations=recommendations_data,
+            )
+        except (KeyError, TypeError, ValidationError) as e:
             raise HTTPException(
                 status_code=500,
-                detail=f"AI response missing required fields: {', '.join(missing_fields)}",
+                detail=f"AI response has invalid structure: {str(e)}"
             )
-
-        return DreamResponse(
-            interpretation=parsed_response["interpretation"],
-            recommendations=parsed_response["recommendations"],
-        )
 
     except HTTPException:
         raise

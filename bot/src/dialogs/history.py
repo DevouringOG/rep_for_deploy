@@ -14,6 +14,56 @@ from src.api_client import APIClient
 from src.states.states import HistorySG
 
 
+def format_interpretation_simple(data: dict) -> str:
+    """Format structured interpretation to HTML"""
+    if not data or not isinstance(data, dict):
+        return "Нет интерпретации"
+    
+    parts = ["🧠 <b>ПСИХОЛОГИЧЕСКАЯ ИНТЕРПРЕТАЦИЯ</b>\n"]
+    
+    # Psychological meaning
+    parts.append("\n<b>🔮 Психологическое значение</b>")
+    for item in data.get("psychological_meaning", []):
+        parts.append(f"• {item}")
+    
+    # Main symbols
+    parts.append("\n<b>🎭 Основные символы</b>")
+    for item in data.get("main_symbols", []):
+        parts.append(f"• {item}")
+    
+    # Life themes connection
+    parts.append("\n<b>🌟 Связь с жизненными темами</b>")
+    for item in data.get("life_themes_connection", []):
+        parts.append(f"• {item}")
+    
+    return "\n".join(parts)
+
+
+def format_recommendations_simple(data: dict) -> str:
+    """Format structured recommendations to HTML"""
+    if not data or not isinstance(data, dict):
+        return "Нет рекомендаций"
+    
+    parts = ["💡 <b>РЕКОМЕНДАЦИИ ДЛЯ САМОРЕФЛЕКСИИ</b>\n"]
+    
+    # Reflection questions
+    parts.append("\n<b>❓ Вопросы для рефлексии</b>")
+    for item in data.get("reflection_questions", []):
+        parts.append(f"• {item}")
+    
+    # Practical advice
+    parts.append("\n<b>💡 Практические советы</b>")
+    for item in data.get("practical_advice", []):
+        parts.append(f"• {item}")
+    
+    # Exercises
+    parts.append("\n<b>🧘 Упражнения</b>")
+    for item in data.get("exercises", []):
+        parts.append(f"• {item}")
+    
+    return "\n".join(parts)
+
+
 async def get_dreams_list(dialog_manager: DialogManager, **kwargs):
     """Get user's dreams from API"""
     user_id = dialog_manager.event.from_user.id
@@ -82,6 +132,10 @@ async def get_dream_detail(dialog_manager: DialogManager, **kwargs):
     # Format mode
     mode = dream.get("mode", "short")
     mode_text = "🔍 Развёрнутый анализ" if mode == "detailed" else "⚡ Краткий анализ"
+    
+    # Format structured interpretation and recommendations
+    interpretation = format_interpretation_simple(dream.get("interpretation", {}))
+    recommendations = format_recommendations_simple(dream.get("recommendations", {}))
 
     return {
         "date": dream["created_at"][:16].replace("T", " "),
@@ -90,8 +144,8 @@ async def get_dream_detail(dialog_manager: DialogManager, **kwargs):
         "themes": themes,
         "recurring": recurring,
         "mode": mode_text,
-        "interpretation": dream.get("interpretation") or "Нет интерпретации",
-        "recommendations": dream.get("recommendations") or "Нет рекомендаций",
+        "interpretation": interpretation,
+        "recommendations": recommendations,
     }
 
 

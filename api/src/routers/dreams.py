@@ -85,7 +85,8 @@ async def create_dream(
             status_code=500, detail=f"Failed to interpret dream: {str(e)}"
         )
     
-    # Create dream in database with AI response
+    # Create dream in database with AI response (save as JSON strings)
+    import json as json_module
     dream_repo = DreamRepository(session)
     dream = await dream_repo.create(
         user_id=user.id,
@@ -96,8 +97,8 @@ async def create_dream(
         recurring=dream_data.recurring,
         life_themes=dream_data.life_themes,
         most_memorable=dream_data.most_memorable,
-        interpretation=parsed_response["interpretation"],
-        recommendations=parsed_response["recommendations"],
+        interpretation=json_module.dumps(parsed_response["interpretation"], ensure_ascii=False),
+        recommendations=json_module.dumps(parsed_response["recommendations"], ensure_ascii=False),
     )
     
     return dream

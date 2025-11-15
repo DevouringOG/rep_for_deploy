@@ -46,13 +46,27 @@ class DreamRequest(BaseModel):
         return v
 
 
+class InterpretationStructure(BaseModel):
+    """Structured interpretation with sections"""
+    psychological_meaning: list[str] = Field(..., min_length=2)
+    main_symbols: list[str] = Field(..., min_length=2)
+    life_themes_connection: list[str] = Field(..., min_length=2)
+
+
+class RecommendationsStructure(BaseModel):
+    """Structured recommendations with sections"""
+    reflection_questions: list[str] = Field(..., min_length=1)
+    practical_advice: list[str] = Field(..., min_length=1)
+    exercises: list[str] = Field(..., min_length=1)
+
+
 class DreamResponse(BaseModel):
     """Response model for dream interpretation"""
 
-    interpretation: str = Field(
+    interpretation: InterpretationStructure = Field(
         ...,
-        description="Психологическая интерпретация с разделами: психологическое значение, основные символы, связь с жизненными темами",
+        description="Структурированная интерпретация с разделами",
     )
-    recommendations: str = Field(
-        ..., description="Рекомендации с разделами: вопросы для рефлексии, практические советы, упражнения"
+    recommendations: RecommendationsStructure = Field(
+        ..., description="Структурированные рекомендации с разделами"
     )

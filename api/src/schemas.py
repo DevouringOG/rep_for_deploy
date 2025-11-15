@@ -1,7 +1,24 @@
 from datetime import datetime
 from typing import Optional
+import json
 
 from pydantic import BaseModel, Field, field_validator
+
+
+# ============= STRUCTURED RESPONSES =============
+
+class InterpretationStructure(BaseModel):
+    """Structured interpretation"""
+    psychological_meaning: list[str]
+    main_symbols: list[str]
+    life_themes_connection: list[str]
+
+
+class RecommendationsStructure(BaseModel):
+    """Structured recommendations"""
+    reflection_questions: list[str]
+    practical_advice: list[str]
+    exercises: list[str]
 
 
 # ============= USER SCHEMAS =============
@@ -83,13 +100,43 @@ class DreamResponse(BaseModel):
     recurring: Optional[str]
     life_themes: Optional[str]
     most_memorable: Optional[str]
-    interpretation: Optional[str]
-    recommendations: Optional[str]
+    interpretation: Optional[InterpretationStructure]
+    recommendations: Optional[RecommendationsStructure]
     rating: Optional[str]
     created_at: datetime
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+    
+    @field_validator("interpretation", mode="before")
+    @classmethod
+    def parse_interpretation(cls, v):
+        """Parse interpretation from JSON string"""
+        if isinstance(v, str):
+            if not v:
+                return None
+            # Try to parse as JSON, if fails - it's old text format, return None
+            try:
+                return json.loads(v)
+            except json.JSONDecodeError:
+                # Old text format, skip
+                return None
+        return v
+    
+    @field_validator("recommendations", mode="before")
+    @classmethod
+    def parse_recommendations(cls, v):
+        """Parse recommendations from JSON string"""
+        if isinstance(v, str):
+            if not v:
+                return None
+            # Try to parse as JSON, if fails - it's old text format, return None
+            try:
+                return json.loads(v)
+            except json.JSONDecodeError:
+                # Old text format, skip
+                return None
+        return v
 
 
 class DreamListResponse(BaseModel):

@@ -8,6 +8,56 @@ from src.states.states import DreamAnalysisSG, MainMenuSG
 from src.texts import PROCESSING_TEXT
 
 
+def format_interpretation(data: dict) -> str:
+    """Format structured interpretation to HTML"""
+    if not data:
+        return "Интерпретация не найдена"
+    
+    parts = ["🧠 <b>ПСИХОЛОГИЧЕСКАЯ ИНТЕРПРЕТАЦИЯ</b>\n"]
+    
+    # Psychological meaning
+    parts.append("\n<b>🔮 Психологическое значение</b>")
+    for item in data.get("psychological_meaning", []):
+        parts.append(f"• {item}")
+    
+    # Main symbols
+    parts.append("\n<b>🎭 Основные символы</b>")
+    for item in data.get("main_symbols", []):
+        parts.append(f"• {item}")
+    
+    # Life themes connection
+    parts.append("\n<b>🌟 Связь с жизненными темами</b>")
+    for item in data.get("life_themes_connection", []):
+        parts.append(f"• {item}")
+    
+    return "\n".join(parts)
+
+
+def format_recommendations(data: dict) -> str:
+    """Format structured recommendations to HTML"""
+    if not data:
+        return "Рекомендации не найдены"
+    
+    parts = ["💡 <b>РЕКОМЕНДАЦИИ ДЛЯ САМОРЕФЛЕКСИИ</b>\n"]
+    
+    # Reflection questions
+    parts.append("\n<b>❓ Вопросы для рефлексии</b>")
+    for item in data.get("reflection_questions", []):
+        parts.append(f"• {item}")
+    
+    # Practical advice
+    parts.append("\n<b>💡 Практические советы</b>")
+    for item in data.get("practical_advice", []):
+        parts.append(f"• {item}")
+    
+    # Exercises
+    parts.append("\n<b>🧘 Упражнения</b>")
+    for item in data.get("exercises", []):
+        parts.append(f"• {item}")
+    
+    return "\n".join(parts)
+
+
 async def get_analysis_data(dialog_manager: DialogManager, **kwargs):
     """Get analysis result data"""
     result = dialog_manager.start_data.get("result", {})
@@ -18,14 +68,14 @@ async def get_analysis_data(dialog_manager: DialogManager, **kwargs):
         "🔍 Развернутый анализ" if mode == "short" 
         else "⚡ Краткий анализ"
     )
+    
+    # Format structured data
+    interpretation = format_interpretation(result.get("interpretation", {}))
+    recommendations = format_recommendations(result.get("recommendations", {}))
 
     return {
-        "interpretation": result.get(
-            "interpretation", "Интерпретация не найдена"
-        ),
-        "recommendations": result.get(
-            "recommendations", "Рекомендации не найдены"
-        ),
+        "interpretation": interpretation,
+        "recommendations": recommendations,
         "mode": mode,
         "mode_switch_text": mode_switch_text,
     }
@@ -83,7 +133,6 @@ async def on_switch_mode(
 analysis_dialog = Dialog(
     # Window 1: Interpretation
     Window(
-        Const("🧠 <b>ПСИХОЛОГИЧЕСКАЯ ИНТЕРПРЕТАЦИЯ</b>\n\n"),
         Format("{interpretation}\n"),
         Row(
             SwitchTo(
@@ -107,7 +156,6 @@ analysis_dialog = Dialog(
     ),
     # Window 2: Recommendations
     Window(
-        Const("💡 <b>РЕКОМЕНДАЦИИ</b>\n\n"),
         Format("{recommendations}\n"),
         Row(
             SwitchTo(

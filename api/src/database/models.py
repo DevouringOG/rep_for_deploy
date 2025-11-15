@@ -87,10 +87,10 @@ class Dream(Base):
     )  # Comma-separated
     most_memorable: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
-    # AI Response
+    # AI Response - stored as JSON
     summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    interpretation: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    recommendations: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    interpretation: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON string
+    recommendations: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON string
 
     # Rating
     rating: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
