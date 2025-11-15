@@ -29,15 +29,21 @@ async def create_dream(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
-    # Create dream request for GigaChat
-    gigachat_request = GigaChatDreamRequest(
-        dream_text=dream_data.dream_text,
-        mode=dream_data.mode,
+    # Create dream request for GigaChat with proper context
+    from src.models import DreamContext
+    
+    dream_context = DreamContext(
         emotions=dream_data.emotions,
         memorable_scene=dream_data.memorable_scene,
         recurring=dream_data.recurring,
         life_themes=dream_data.life_themes.split(", ") if dream_data.life_themes else None,
         most_memorable=dream_data.most_memorable,
+    )
+    
+    gigachat_request = GigaChatDreamRequest(
+        dream_text=dream_data.dream_text,
+        mode=dream_data.mode,
+        context=dream_context,
     )
     
     # Get AI interpretation
@@ -61,8 +67,8 @@ async def create_dream(
         
         parsed_response = json.loads(json_text)
         
-        # Validate required fields
-        required_fields = ["summary", "interpretation", "recommendations"]
+        # Validate required fields (summary removed)
+        required_fields = ["interpretation", "recommendations"]
         missing_fields = [
             field for field in required_fields if field not in parsed_response
         ]
@@ -90,7 +96,6 @@ async def create_dream(
         recurring=dream_data.recurring,
         life_themes=dream_data.life_themes,
         most_memorable=dream_data.most_memorable,
-        summary=parsed_response["summary"],
         interpretation=parsed_response["interpretation"],
         recommendations=parsed_response["recommendations"],
     )
@@ -187,7 +192,6 @@ async def update_dream(
             # Update with new analysis
             update_data = {
                 "mode": dream_data.mode,
-                "summary": parsed_response.get("summary"),
                 "interpretation": parsed_response.get("interpretation"),
                 "recommendations": parsed_response.get("recommendations"),
             }

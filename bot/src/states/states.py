@@ -23,7 +23,6 @@ class DreamCollectionSG(StatesGroup):
 
 
 class DreamAnalysisSG(StatesGroup):
-    summary = State()
     interpretation = State()
     recommendations = State()
 

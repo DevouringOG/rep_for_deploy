@@ -66,7 +66,6 @@ class DreamCreate(BaseModel):
 
 class DreamUpdate(BaseModel):
     """Schema for updating dream analysis"""
-    summary: Optional[str] = None
     interpretation: Optional[str] = None
     recommendations: Optional[str] = None
     mode: Optional[str] = Field(None, pattern="^(short|detailed)$")
@@ -84,7 +83,6 @@ class DreamResponse(BaseModel):
     recurring: Optional[str]
     life_themes: Optional[str]
     most_memorable: Optional[str]
-    summary: Optional[str]
     interpretation: Optional[str]
     recommendations: Optional[str]
     rating: Optional[str]

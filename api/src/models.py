@@ -49,11 +49,10 @@ class DreamRequest(BaseModel):
 class DreamResponse(BaseModel):
     """Response model for dream interpretation"""
 
-    summary: str = Field(..., description="Короткая структурированная выжимка сна")
     interpretation: str = Field(
         ...,
-        description="Возможное значение эмоций, внутренние процессы, образы, гипотезы",
+        description="Психологическая интерпретация с разделами: психологическое значение, основные символы, связь с жизненными темами",
     )
     recommendations: str = Field(
-        ..., description="Саморефлексия, упражнения на осознанность"
+        ..., description="Рекомендации с разделами: вопросы для рефлексии, практические советы, упражнения"
     )

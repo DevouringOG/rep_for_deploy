@@ -139,7 +139,6 @@ class APIClient:
         self,
         dream_id: int,
         mode: Optional[str] = None,
-        summary: Optional[str] = None,
         interpretation: Optional[str] = None,
         recommendations: Optional[str] = None,
         rating: Optional[int] = None,
@@ -148,8 +147,6 @@ class APIClient:
         update_data = {}
         if mode is not None:
             update_data["mode"] = mode
-        if summary is not None:
-            update_data["summary"] = summary
         if interpretation is not None:
             update_data["interpretation"] = interpretation
         if recommendations is not None:

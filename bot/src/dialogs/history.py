@@ -5,7 +5,7 @@ from aiogram_dialog.widgets.kbd import (
     Cancel,
     Row,
     Select,
-    StubScroll,
+    ScrollingGroup,
     SwitchTo,
 )
 from aiogram_dialog.widgets.text import Const, Format
@@ -23,24 +23,13 @@ async def get_dreams_list(dialog_manager: DialogManager, **kwargs):
     try:
         dreams_data = await api_client.get_user_dreams(
             telegram_id=user_id, 
-            limit=100  # Получаем больше для пагинации
+            limit=100
         )
         all_dreams = dreams_data.get("dreams", [])
     except Exception:
         all_dreams = []
 
-    # Pagination settings
-    page_size = 5
-    current_page = await dialog_manager.find("dreams_scroll").get_page()
-    
-    # Calculate pagination
     total_dreams = len(all_dreams)
-    total_pages = (total_dreams + page_size - 1) // page_size if total_dreams > 0 else 1
-    start_idx = current_page * page_size
-    end_idx = start_idx + page_size
-    
-    # Get dreams for current page
-    page_dreams = all_dreams[start_idx:end_idx]
     
     # Format dreams for display
     formatted_dreams = [
@@ -48,15 +37,13 @@ async def get_dreams_list(dialog_manager: DialogManager, **kwargs):
             f"🌙 {d['created_at'][:10]} - {d['dream_text'][:50]}...",
             str(d['id']),
         )
-        for d in page_dreams
+        for d in all_dreams
     ]
 
     return {
         "dreams": formatted_dreams,
         "total": total_dreams,
         "has_dreams": total_dreams > 0,
-        "current_page": current_page + 1,
-        "total_pages": total_pages,
     }
 
 
@@ -77,24 +64,17 @@ async def get_dream_detail(dialog_manager: DialogManager, **kwargs):
     if not dream:
         return {"dream_text": "Сон не найден"}
 
-    # Format emotions
-    emotions_list = dream.get("emotions", [])
-    if emotions_list and isinstance(emotions_list, list):
-        emotions = ", ".join(emotions_list)
-    else:
-        emotions = "Не указаны"
+    # Format emotions (API returns string, not list)
+    emotions = dream.get("emotions") or "Не указаны"
     
-    # Format life themes
-    themes_list = dream.get("life_themes", [])
-    if themes_list and isinstance(themes_list, list):
-        themes = ", ".join(themes_list)
-    else:
-        themes = "Не указаны"
+    # Format life themes (API returns string, not list)
+    themes = dream.get("life_themes") or "Не указаны"
     
-    # Format recurring
-    if dream.get("is_recurring") is True:
+    # Format recurring (API returns string "Да"/"Нет", not boolean)
+    recurring_value = dream.get("recurring")
+    if recurring_value == "Да":
         recurring = "Да ✓"
-    elif dream.get("is_recurring") is False:
+    elif recurring_value == "Нет":
         recurring = "Нет"
     else:
         recurring = "Не указано"
@@ -155,17 +135,18 @@ history_dialog = Dialog(
         Format("📚 <b>ИСТОРИЯ СНОВ</b>\n"),
         Format("Выбери сон, чтобы посмотреть его разбор:\n", when="has_dreams"),
         Format("<i>У тебя пока нет сохранённых снов.\nРасскажи мне о своём первом сне!</i>\n", when=lambda data, widget, manager: not data.get("has_dreams")),
-        Format("<i>Всего записей: {total} | Страница {current_page}/{total_pages}</i>\n\n", when="has_dreams"),
-        Select(
-            Format("{item[0]}"),
-            id="dreams_select",
-            item_id_getter=lambda x: x[1],
-            items="dreams",
-            on_click=on_select_dream,
-            when="has_dreams",
-        ),
-        Row(
-            StubScroll(id="dreams_scroll", pages="dreams"),
+        Format("<i>Всего записей: {total}</i>\n\n", when="has_dreams"),
+        ScrollingGroup(
+            Select(
+                Format("{item[0]}"),
+                id="dreams_select",
+                item_id_getter=lambda x: x[1],
+                items="dreams",
+                on_click=on_select_dream,
+            ),
+            id="dreams_scroll",
+            width=1,
+            height=5,
             when="has_dreams",
         ),
         Cancel(Const("◀️ Главное меню")),

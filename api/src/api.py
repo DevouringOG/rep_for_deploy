@@ -77,7 +77,7 @@ async def interpret_dream(request: DreamRequest):
             )
 
         # Validate required fields
-        required_fields = ["summary", "interpretation", "recommendations"]
+        required_fields = ["interpretation", "recommendations"]
         missing_fields = [
             field for field in required_fields if field not in parsed_response
         ]
@@ -89,7 +89,6 @@ async def interpret_dream(request: DreamRequest):
             )
 
         return DreamResponse(
-            summary=parsed_response["summary"],
             interpretation=parsed_response["interpretation"],
             recommendations=parsed_response["recommendations"],
         )

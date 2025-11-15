@@ -20,7 +20,6 @@ async def get_analysis_data(dialog_manager: DialogManager, **kwargs):
     )
 
     return {
-        "summary": result.get("summary", "Анализ не найден"),
         "interpretation": result.get(
             "interpretation", "Интерпретация не найдена"
         ),
@@ -61,7 +60,6 @@ async def on_switch_mode(
         
         # Extract result
         result = {
-            "summary": updated_dream.get("summary"),
             "interpretation": updated_dream.get("interpretation"),
             "recommendations": updated_dream.get("recommendations"),
         }
@@ -73,8 +71,8 @@ async def on_switch_mode(
         mode_text = "развернутый" if new_mode == "detailed" else "краткий"
         await callback.answer(f"✅ Переключено на {mode_text} анализ!")
         
-        # Return to summary
-        await manager.switch_to(DreamAnalysisSG.summary)
+        # Return to interpretation
+        await manager.switch_to(DreamAnalysisSG.interpretation)
         
     except Exception as e:
         await callback.answer(f"❌ Ошибка при анализе: {str(e)}")
@@ -83,45 +81,11 @@ async def on_switch_mode(
 
 # Dialog definition
 analysis_dialog = Dialog(
-    # Window 1: Summary
+    # Window 1: Interpretation
     Window(
-        Const("📋 <b>КРАТКОЕ СОДЕРЖАНИЕ СНА</b>\n"),
-        Format("{summary}\n"),
-        Row(
-            SwitchTo(
-                Const("🧠 Интерпретация"),
-                id="to_interpretation",
-                state=DreamAnalysisSG.interpretation,
-            ),
-            SwitchTo(
-                Const("💡 Рекомендации"),
-                id="to_recommendations",
-                state=DreamAnalysisSG.recommendations,
-            ),
-        ),
-        Button(
-            Format("{mode_switch_text}"),
-            id="switch_mode",
-            on_click=on_switch_mode,
-        ),
-        Start(
-            Const("🏠 В главное меню"),
-            id="to_menu",
-            state=MainMenuSG.menu,
-        ),
-        state=DreamAnalysisSG.summary,
-        getter=get_analysis_data,
-    ),
-    # Window 2: Interpretation
-    Window(
-        Const("🧠 <b>ПСИХОЛОГИЧЕСКАЯ ИНТЕРПРЕТАЦИЯ</b>\n"),
+        Const("🧠 <b>ПСИХОЛОГИЧЕСКАЯ ИНТЕРПРЕТАЦИЯ</b>\n\n"),
         Format("{interpretation}\n"),
         Row(
-            SwitchTo(
-                Const("📋 Содержание сна"),
-                id="to_summary",
-                state=DreamAnalysisSG.summary,
-            ),
             SwitchTo(
                 Const("💡 Рекомендации"),
                 id="to_recommendations",
@@ -141,16 +105,11 @@ analysis_dialog = Dialog(
         state=DreamAnalysisSG.interpretation,
         getter=get_analysis_data,
     ),
-    # Window 3: Recommendations
+    # Window 2: Recommendations
     Window(
-        Const("💡 <b>РЕКОМЕНДАЦИИ</b>\n"),
+        Const("💡 <b>РЕКОМЕНДАЦИИ</b>\n\n"),
         Format("{recommendations}\n"),
         Row(
-            SwitchTo(
-                Const("📋 Содержание сна"),
-                id="to_summary",
-                state=DreamAnalysisSG.summary,
-            ),
             SwitchTo(
                 Const("🧠 Интерпретация"),
                 id="to_interpretation",

@@ -283,7 +283,6 @@ async def analyze_dream(manager: DialogManager):
 
         dream_id = dream_data["id"]
         result = {
-            "summary": dream_data.get("summary"),
             "interpretation": dream_data.get("interpretation"),
             "recommendations": dream_data.get("recommendations"),
         }
@@ -293,7 +292,7 @@ async def analyze_dream(manager: DialogManager):
 
         # Go to analysis display
         await manager.start(
-            DreamAnalysisSG.summary, 
+            DreamAnalysisSG.interpretation, 
             data={
                 "result": result, 
                 "dream_id": dream_id,
