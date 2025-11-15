@@ -4,10 +4,12 @@ from aiogram_dialog import Dialog, DialogManager, Window
 from aiogram_dialog.widgets.input import TextInput
 from aiogram_dialog.widgets.kbd import (
     Button,
+    Cancel,
     Column,
     Group,
     Multiselect,
     Row,
+    SwitchTo,
 )
 from aiogram_dialog.widgets.text import Const, Format
 
@@ -313,6 +315,7 @@ dream_collection_dialog = Dialog(
             id="dream_input",
             on_success=on_dream_text,
         ),
+        Cancel(Const("◀️ Отмена")),
         state=DreamCollectionSG.collect_dream,
     ),
     # Window 2: Choose mode
@@ -326,6 +329,11 @@ dream_collection_dialog = Dialog(
             ),
             Button(
                 Const("🔍 Глубокий анализ"), id="deep", on_click=on_deep_mode
+            ),
+            SwitchTo(
+                Const("◀️ Изменить описание сна"),
+                id="back_to_dream",
+                state=DreamCollectionSG.collect_dream,
             ),
         ),
         state=DreamCollectionSG.choose_mode,
@@ -343,16 +351,21 @@ dream_collection_dialog = Dialog(
             ),
             width=3,
         ),
+        Button(
+            Const("✅ Далее"),
+            id="emotions_done",
+            on_click=on_emotions_done,
+        ),
         Row(
-            Button(
-                Const("Пропустить"),
-                id="skip_emotions",
-                on_click=on_skip_emotions,
+            SwitchTo(
+                Const("◀️ Назад"),
+                id="back_to_mode",
+                state=DreamCollectionSG.choose_mode,
             ),
             Button(
-                Const("Далее"),
-                id="emotions_done",
-                on_click=on_emotions_done,
+                Const("⏭️ Пропустить"),
+                id="skip_emotions",
+                on_click=on_skip_emotions,
             ),
         ),
         state=DreamCollectionSG.question_emotions,
@@ -365,7 +378,14 @@ dream_collection_dialog = Dialog(
             id="image_input",
             on_success=on_image_text,
         ),
-        Button(Const(" Пропустить"), id="skip_image", on_click=on_skip_image),
+        Row(
+            SwitchTo(
+                Const("◀️ Назад"),
+                id="back_to_emotions",
+                state=DreamCollectionSG.question_emotions,
+            ),
+            Button(Const("⏭️ Пропустить"), id="skip_image", on_click=on_skip_image),
+        ),
         state=DreamCollectionSG.question_image,
     ),
     # Window 5: Recurring
@@ -380,10 +400,17 @@ dream_collection_dialog = Dialog(
             ),
             Button(Const("❌ Нет"), id="repeat_no", on_click=on_repeat_no),
         ),
-        Button(
-            Const(" Пропустить"),
-            id="skip_repeat",
-            on_click=on_skip_repeat,
+        Row(
+            SwitchTo(
+                Const("◀️ Назад"),
+                id="back_to_image",
+                state=DreamCollectionSG.question_image,
+            ),
+            Button(
+                Const("⏭️ Пропустить"),
+                id="skip_repeat",
+                on_click=on_skip_repeat,
+            ),
         ),
         state=DreamCollectionSG.question_repeat,
     ),
@@ -400,14 +427,19 @@ dream_collection_dialog = Dialog(
             ),
             width=3,
         ),
+        Button(
+            Const("✅ Далее"), id="themes_done", on_click=on_themes_done
+        ),
         Row(
-            Button(
-                Const("Пропустить"),
-                id="skip_themes",
-                on_click=on_skip_themes,
+            SwitchTo(
+                Const("◀️ Назад"),
+                id="back_to_repeat",
+                state=DreamCollectionSG.question_repeat,
             ),
             Button(
-                Const("Далее"), id="themes_done", on_click=on_themes_done
+                Const("⏭️ Пропустить"),
+                id="skip_themes",
+                on_click=on_skip_themes,
             ),
         ),
         state=DreamCollectionSG.question_themes,
@@ -420,8 +452,15 @@ dream_collection_dialog = Dialog(
             id="details_input",
             on_success=on_details_text,
         ),
-        Button(
-            Const(" Пропустить"), id="skip_details", on_click=on_skip_details
+        Row(
+            SwitchTo(
+                Const("◀️ Назад"),
+                id="back_to_themes",
+                state=DreamCollectionSG.question_themes,
+            ),
+            Button(
+                Const("⏭️ Пропустить"), id="skip_details", on_click=on_skip_details
+            ),
         ),
         state=DreamCollectionSG.question_details,
     ),

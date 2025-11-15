@@ -30,7 +30,10 @@ class DreamAnalysisSG(StatesGroup):
 
 class HistorySG(StatesGroup):
     list = State()
-    view_dream = State()
+    view_info = State()
+    view_interpretation = State()
+    view_recommendations = State()
+    delete_confirm = State()
 
 
 class AboutSG(StatesGroup):

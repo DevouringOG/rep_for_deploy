@@ -2,7 +2,7 @@
 from aiogram.types import CallbackQuery, Message
 from aiogram_dialog import Dialog, DialogManager, Window
 from aiogram_dialog.widgets.input import TextInput
-from aiogram_dialog.widgets.kbd import Button, SwitchTo
+from aiogram_dialog.widgets.kbd import Button, Row, SwitchTo
 from aiogram_dialog.widgets.text import Const
 
 from src.api_client import APIClient
@@ -128,7 +128,7 @@ onboarding_dialog = Dialog(
             id="name_input",
             on_success=on_name_input,
         ),
-        Button(Const("Пропустить"), id="skip_name", on_click=on_skip_name),
+        Button(Const("⏭️ Пропустить"), id="skip_name", on_click=on_skip_name),
         state=OnboardingSG.ask_name,
     ),
     # Window 2: Ask age
@@ -138,7 +138,14 @@ onboarding_dialog = Dialog(
             id="age_input",
             on_success=on_age_input,
         ),
-        Button(Const("Пропустить"), id="skip_age", on_click=on_skip_age),
+        Row(
+            SwitchTo(
+                Const("◀️ Назад"),
+                id="back_to_name",
+                state=OnboardingSG.ask_name,
+            ),
+            Button(Const("⏭️ Пропустить"), id="skip_age", on_click=on_skip_age),
+        ),
         state=OnboardingSG.ask_age,
         getter=get_onboarding_data,
     ),
