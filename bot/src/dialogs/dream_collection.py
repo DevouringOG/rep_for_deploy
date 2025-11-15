@@ -1,0 +1,367 @@
+"""Dream collection dialog"""
+from aiogram.types import CallbackQuery, Message
+from aiogram_dialog import Dialog, Window, DialogManager
+from aiogram_dialog.widgets.text import Const, Format
+from aiogram_dialog.widgets.kbd import Button, Row, Column, Multiselect, Radio, Group
+from aiogram_dialog.widgets.input import TextInput
+
+from src.states.states import DreamCollectionSG, DreamAnalysisSG
+from src.database.repositories import DreamRepository
+from src.api_client import DreamAPIClient
+
+
+# Texts
+COLLECT_DREAM_TEXT = """
+🌙 **Расскажи о своём сне**
+
+Опиши его максимально подробно:
+• Что происходило?
+• Кто был рядом?
+• Какие эмоции испытывал?
+
+Можешь отправить текст или голосовое сообщение.
+"""
+
+CHOOSE_MODE_TEXT = """
+⚙️ **Выбери режим анализа**
+
+**Быстрый и краткий** — за пару минут получишь основные выводы
+
+**Глубокий анализ** — подробный разбор с дополнительными вопросами (5-7 минут)
+"""
+
+QUESTION_EMOTIONS_TEXT = """
+😊 **Какие эмоции ты испытывал во сне?**
+
+Можешь выбрать несколько вариантов.
+"""
+
+QUESTION_IMAGE_TEXT = """
+🖼️ **Какой образ или сцена больше всего запомнились?**
+
+Опиши самый яркий момент сна.
+"""
+
+QUESTION_REPEAT_TEXT = """
+🔄 **Этот сон повторяется?**
+
+Видел ли ты что-то похожее раньше?
+"""
+
+QUESTION_THEMES_TEXT = """
+📖 **Какие жизненные темы сейчас актуальны?**
+
+Выбери всё, что сейчас важно для тебя.
+"""
+
+QUESTION_DETAILS_TEXT = """
+✨ **Есть ли ещё детали, которые хочешь добавить?**
+
+Любые подробности, которые кажутся важными.
+"""
+
+
+# Emotion options
+EMOTIONS = [
+    ("😊", "Радость"),
+    ("😢", "Грусть"),
+    ("😨", "Страх"),
+    ("😡", "Гнев"),
+    ("😮", "Удивление"),
+    ("😌", "Спокойствие"),
+    ("😰", "Тревога"),
+    ("😍", "Любовь"),
+]
+
+# Life themes
+LIFE_THEMES = [
+    ("work", "Работа/учёба"),
+    ("relationships", "Отношения"),
+    ("family", "Семья"),
+    ("health", "Здоровье"),
+    ("money", "Финансы"),
+    ("self", "Самопознание"),
+    ("future", "Будущее"),
+    ("past", "Прошлое"),
+]
+
+
+# Data getters
+async def get_dream_data(dialog_manager: DialogManager, **kwargs):
+    """Get dream collection data"""
+    emotions_widget = dialog_manager.find("emotions_select")
+    themes_widget = dialog_manager.find("themes_select")
+    
+    selected_emotions = emotions_widget.get_checked() if emotions_widget else []
+    selected_themes = themes_widget.get_checked() if themes_widget else []
+    
+    return {
+        "dream_text": dialog_manager.dialog_data.get("dream_text", ""),
+        "selected_emotions": ", ".join([EMOTIONS[int(e)][1] for e in selected_emotions]),
+        "selected_themes": ", ".join([dict(LIFE_THEMES)[t] for t in selected_themes]),
+    }
+
+
+# Input handlers
+async def on_dream_text(message: Message, widget: TextInput, manager: DialogManager, text: str):
+    """Handle dream text input"""
+    if len(text) < 10:
+        await message.answer("❌ Опиши сон подробнее (минимум 10 символов)")
+        return
+    
+    manager.dialog_data["dream_text"] = text
+    await manager.switch_to(DreamCollectionSG.choose_mode)
+
+
+async def on_image_text(message: Message, widget: TextInput, manager: DialogManager, text: str):
+    """Handle memorable image input"""
+    manager.dialog_data["memorable_scene"] = text
+    await manager.switch_to(DreamCollectionSG.question_repeat)
+
+
+async def on_details_text(message: Message, widget: TextInput, manager: DialogManager, text: str):
+    """Handle additional details"""
+    manager.dialog_data["most_memorable"] = text
+    
+    # Start analysis
+    await analyze_dream(manager)
+
+
+# Button handlers
+async def on_quick_mode(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Quick analysis mode"""
+    manager.dialog_data["mode"] = "short"
+    
+    # Start analysis immediately
+    await analyze_dream(manager)
+
+
+async def on_deep_mode(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Deep analysis mode"""
+    manager.dialog_data["mode"] = "detailed"
+    await manager.switch_to(DreamCollectionSG.question_emotions)
+
+
+async def on_emotions_done(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Emotions selection done"""
+    widget = manager.find("emotions_select")
+    selected = widget.get_checked()
+    
+    if selected:
+        emotions_text = ", ".join([EMOTIONS[int(e)][1] for e in selected])
+        manager.dialog_data["emotions"] = emotions_text
+    
+    await manager.switch_to(DreamCollectionSG.question_image)
+
+
+async def on_skip_emotions(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Skip emotions"""
+    await manager.switch_to(DreamCollectionSG.question_image)
+
+
+async def on_skip_image(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Skip memorable image"""
+    await manager.switch_to(DreamCollectionSG.question_repeat)
+
+
+async def on_repeat_yes(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Dream repeats - Yes"""
+    manager.dialog_data["recurring"] = "Да"
+    await manager.switch_to(DreamCollectionSG.question_themes)
+
+
+async def on_repeat_no(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Dream repeats - No"""
+    manager.dialog_data["recurring"] = "Нет"
+    await manager.switch_to(DreamCollectionSG.question_themes)
+
+
+async def on_repeat_unsure(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Dream repeats - Not sure"""
+    manager.dialog_data["recurring"] = "Не уверен"
+    await manager.switch_to(DreamCollectionSG.question_themes)
+
+
+async def on_skip_repeat(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Skip repeat question"""
+    await manager.switch_to(DreamCollectionSG.question_themes)
+
+
+async def on_themes_done(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Life themes selection done"""
+    widget = manager.find("themes_select")
+    selected = widget.get_checked()
+    
+    if selected:
+        themes_text = ", ".join([dict(LIFE_THEMES)[t] for t in selected])
+        manager.dialog_data["life_themes"] = themes_text
+    
+    await manager.switch_to(DreamCollectionSG.question_details)
+
+
+async def on_skip_themes(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Skip themes"""
+    await manager.switch_to(DreamCollectionSG.question_details)
+
+
+async def on_skip_details(callback: CallbackQuery, button: Button, manager: DialogManager):
+    """Skip additional details"""
+    # Start analysis
+    await analyze_dream(manager)
+
+
+async def analyze_dream(manager: DialogManager):
+    """Send dream to API and save to database"""
+    user_id = manager.event.from_user.id
+    session = manager.middleware_data.get("session")
+    
+    # Prepare dream data
+    dream_text = manager.dialog_data["dream_text"]
+    mode = manager.dialog_data.get("mode", "short")
+    emotions = manager.dialog_data.get("emotions")
+    memorable_scene = manager.dialog_data.get("memorable_scene")
+    recurring = manager.dialog_data.get("recurring")
+    life_themes_str = manager.dialog_data.get("life_themes")
+    life_themes = life_themes_str.split(", ") if life_themes_str else None
+    most_memorable = manager.dialog_data.get("most_memorable")
+    
+    # Call API
+    api_client = DreamAPIClient()
+    try:
+        result = await api_client.interpret_dream(
+            dream_text=dream_text,
+            mode=mode,
+            emotions=emotions,
+            memorable_scene=memorable_scene,
+            recurring=recurring,
+            life_themes=life_themes,
+            most_memorable=most_memorable,
+        )
+        
+        # Save to database
+        if session:
+            dream_repo = DreamRepository(session)
+            dream_id = await dream_repo.create_dream(
+                user_id=user_id,
+                dream_text=dream_text,
+                mode=mode,
+                emotions=emotions,
+                memorable_scene=memorable_scene,
+                recurring=recurring,
+                life_themes=life_themes_str,
+                most_memorable=most_memorable,
+                summary=result.get("summary"),
+                interpretation=result.get("interpretation"),
+                recommendations=result.get("recommendations"),
+            )
+            
+            manager.dialog_data["dream_id"] = dream_id
+            manager.dialog_data["result"] = result
+        
+        # Go to analysis display
+        await manager.start(DreamAnalysisSG.summary, data={"result": result})
+        
+    except Exception as e:
+        # Short error message to avoid MESSAGE_TOO_LONG
+        error_msg = "❌ Ошибка при анализе сна. Попробуй ещё раз."
+        await manager.event.answer(error_msg)
+
+
+# Dialog definition
+dream_collection_dialog = Dialog(
+    # Window 1: Collect dream text
+    Window(
+        Const(COLLECT_DREAM_TEXT),
+        TextInput(
+            id="dream_input",
+            on_success=on_dream_text,
+        ),
+        state=DreamCollectionSG.collect_dream,
+    ),
+    
+    # Window 2: Choose mode
+    Window(
+        Const(CHOOSE_MODE_TEXT),
+        Column(
+            Button(Const("⚡ Быстрый и краткий"), id="quick", on_click=on_quick_mode),
+            Button(Const("🔍 Глубокий анализ"), id="deep", on_click=on_deep_mode),
+        ),
+        state=DreamCollectionSG.choose_mode,
+    ),
+    
+    # Window 3: Emotions (deep mode)
+    Window(
+        Const(QUESTION_EMOTIONS_TEXT),
+        Group(
+            Multiselect(
+                Format("☑️ {item[1]}"),
+                Format("⬜️ {item[1]}"),
+                id="emotions_select",
+                item_id_getter=lambda x: str(EMOTIONS.index(x)),
+                items=EMOTIONS,
+            ),
+            width=2,
+        ),
+        Row(
+            Button(Const("✅ Готово"), id="emotions_done", on_click=on_emotions_done),
+            Button(Const("⏭️ Пропустить"), id="skip_emotions", on_click=on_skip_emotions),
+        ),
+        state=DreamCollectionSG.question_emotions,
+        getter=get_dream_data,
+    ),
+    
+    # Window 4: Memorable image
+    Window(
+        Const(QUESTION_IMAGE_TEXT),
+        TextInput(
+            id="image_input",
+            on_success=on_image_text,
+        ),
+        Button(Const("⏭️ Пропустить"), id="skip_image", on_click=on_skip_image),
+        state=DreamCollectionSG.question_image,
+    ),
+    
+    # Window 5: Recurring
+    Window(
+        Const(QUESTION_REPEAT_TEXT),
+        Column(
+            Button(Const("✅ Да"), id="repeat_yes", on_click=on_repeat_yes),
+            Button(Const("❌ Нет"), id="repeat_no", on_click=on_repeat_no),
+            Button(Const("🤔 Не уверен"), id="repeat_unsure", on_click=on_repeat_unsure),
+            Button(Const("⏭️ Пропустить"), id="skip_repeat", on_click=on_skip_repeat),
+        ),
+        state=DreamCollectionSG.question_repeat,
+    ),
+    
+    # Window 6: Life themes
+    Window(
+        Const(QUESTION_THEMES_TEXT),
+        Group(
+            Multiselect(
+                Format("☑️ {item[1]}"),
+                Format("⬜️ {item[1]}"),
+                id="themes_select",
+                item_id_getter=lambda x: x[0],
+                items=LIFE_THEMES,
+            ),
+            width=2,
+        ),
+        Row(
+            Button(Const("✅ Готово"), id="themes_done", on_click=on_themes_done),
+            Button(Const("⏭️ Пропустить"), id="skip_themes", on_click=on_skip_themes),
+        ),
+        state=DreamCollectionSG.question_themes,
+        getter=get_dream_data,
+    ),
+    
+    # Window 7: Additional details
+    Window(
+        Const(QUESTION_DETAILS_TEXT),
+        TextInput(
+            id="details_input",
+            on_success=on_details_text,
+        ),
+        Button(Const("⏭️ Пропустить"), id="skip_details", on_click=on_skip_details),
+        state=DreamCollectionSG.question_details,
+    ),
+)

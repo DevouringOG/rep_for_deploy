@@ -30,11 +30,28 @@ class UserRepository:
         await self.session.refresh(user)
         return user
     
-    async def get_or_create(self, user_id: int, username: Optional[str] = None, first_name: Optional[str] = None) -> User:
+    async def get_or_create(
+        self, 
+        telegram_id: int, 
+        username: Optional[str] = None,
+        **kwargs
+    ) -> User:
         """Get existing user or create new one"""
-        user = await self.get_by_id(user_id)
+        result = await self.session.execute(
+            select(User).where(User.id == telegram_id)
+        )
+        user = result.scalar_one_or_none()
+        
         if user is None:
-            user = await self.create(user_id, username, first_name)
+            user = User(
+                id=telegram_id,
+                username=username,
+                **kwargs
+            )
+            self.session.add(user)
+            await self.session.commit()
+            await self.session.refresh(user)
+        
         return user
     
     async def update_profile(
@@ -89,14 +106,14 @@ class DreamRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
     
-    async def create(
+    async def create_dream(
         self,
         user_id: int,
         dream_text: str,
         mode: str,
         **kwargs
-    ) -> Dream:
-        """Create new dream"""
+    ) -> int:
+        """Create new dream and return ID"""
         dream = Dream(
             user_id=user_id,
             dream_text=dream_text,
@@ -106,9 +123,9 @@ class DreamRepository:
         self.session.add(dream)
         await self.session.commit()
         await self.session.refresh(dream)
-        return dream
+        return dream.id
     
-    async def get_by_id(self, dream_id: int) -> Optional[Dream]:
+    async def get_dream(self, dream_id: int) -> Optional[Dream]:
         """Get dream by ID"""
         result = await self.session.execute(
             select(Dream).where(Dream.id == dream_id)

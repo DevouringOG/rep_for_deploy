@@ -7,8 +7,17 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram_dialog import setup_dialogs
 
 from config import settings
-from src.database.engine import init_db
+from src.database.engine import init_db, async_session_maker
 from src.handlers import start_router
+from src.middlewares import DbSessionMiddleware
+from src.dialogs import (
+    main_menu_dialog,
+    onboarding_dialog,
+    dream_collection_dialog,
+    analysis_dialog,
+    history_dialog,
+    about_dialog,
+)
 
 # Configure logging
 logging.basicConfig(
@@ -34,15 +43,22 @@ async def main():
     storage = MemoryStorage()
     dp = Dispatcher(storage=storage)
     
+    # Setup database middleware
+    dp.update.middleware(DbSessionMiddleware())
+    
     # Setup aiogram_dialog
     setup_dialogs(dp)
     
     # Register handlers
     dp.include_router(start_router)
     
-    # TODO: Register dialogs
-    # from src.dialogs import register_all_dialogs
-    # register_all_dialogs(dp)
+    # Register dialogs
+    dp.include_router(main_menu_dialog)
+    dp.include_router(onboarding_dialog)
+    dp.include_router(dream_collection_dialog)
+    dp.include_router(analysis_dialog)
+    dp.include_router(history_dialog)
+    dp.include_router(about_dialog)
     
     logger.info("Bot started!")
     

@@ -1,26 +1,30 @@
 from aiogram.fsm.state import State, StatesGroup
 
 
+class MainMenuSG(StatesGroup):
+    """Main menu"""
+    menu = State()
+
+
 class OnboardingSG(StatesGroup):
     """Onboarding flow states"""
-    welcome = State()
-    consent_save = State()
-    consent_voice = State()
-    nickname = State()
-    age = State()
+    save_consent = State()
+    voice_consent = State()
+    ask_name = State()
+    ask_age = State()
 
 
 class DreamCollectionSG(StatesGroup):
     """Dream collection states"""
-    mode_select = State()
-    dream_text = State()
+    collect_dream = State()
+    choose_mode = State()
     
     # Detailed mode questions
-    emotions = State()
-    memorable_scene = State()
-    recurring = State()
-    life_themes = State()
-    most_memorable = State()
+    question_emotions = State()
+    question_image = State()
+    question_repeat = State()
+    question_themes = State()
+    question_details = State()
 
 
 class DreamAnalysisSG(StatesGroup):
@@ -29,7 +33,6 @@ class DreamAnalysisSG(StatesGroup):
     interpretation = State()
     recommendations = State()
     rating = State()
-    edit_dream = State()
 
 
 class HistorySG(StatesGroup):
