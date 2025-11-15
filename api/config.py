@@ -1,8 +1,8 @@
 import os
 
-from dynaconf import Dynaconf
-from pydantic import BaseModel, SecretStr, HttpUrl
 from dotenv import load_dotenv
+from dynaconf import Dynaconf
+from pydantic import BaseModel, HttpUrl, SecretStr
 
 load_dotenv()
 
@@ -41,17 +41,17 @@ class Config(BaseModel):
 
 def parse_config() -> Config:
     settings = Dynaconf(settings_files=["settings.toml"])
-    
+
     # Dynaconf возвращает ключи в UPPERCASE, преобразуем в lowercase для Pydantic
     raw_dict = settings.to_dict()
     config_dict = {k.lower(): v for k, v in raw_dict.items()}
-    
+
     auth_key = os.getenv("GIGACHAT_AUTH_KEY")
     if not auth_key:
         raise ValueError("GIGACHAT_AUTH_KEY not found in environment variables")
-    
+
     config_dict["gigachat"]["auth_key"] = auth_key
-    
+
     return Config.model_validate(config_dict)
 
 

@@ -1,14 +1,16 @@
-"""About bot dialog"""
+
 from aiogram.types import CallbackQuery
-from aiogram_dialog import Dialog, Window, DialogManager
-from aiogram_dialog.widgets.text import Const
+from aiogram_dialog import Dialog, DialogManager, Window
 from aiogram_dialog.widgets.kbd import Button, Cancel
+from aiogram_dialog.widgets.text import Const
 
 from src.states.states import AboutSG
 from src.texts import ABOUT_TEXT
 
 
-async def on_back(callback: CallbackQuery, button: Button, manager: DialogManager):
+async def on_back(
+    callback: CallbackQuery, button: Button, manager: DialogManager
+):
     """Back to menu"""
     await manager.done()
 

@@ -1,11 +1,9 @@
-"""Main menu dialog"""
-from aiogram.types import CallbackQuery
-from aiogram_dialog import Dialog, Window, DialogManager
+
+from aiogram_dialog import Dialog, DialogManager, Window
+from aiogram_dialog.widgets.kbd import Column, Start
 from aiogram_dialog.widgets.text import Const, Format
-from aiogram_dialog.widgets.kbd import Button, Column, Start
 
-from src.states.states import MainMenuSG, DreamCollectionSG, HistorySG, AboutSG
-
+from src.states.states import AboutSG, DreamCollectionSG, HistorySG, MainMenuSG
 
 MAIN_MENU_TEXT = """
 🌙 **Главное меню**

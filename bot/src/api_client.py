@@ -1,15 +1,17 @@
-import httpx
 from typing import Optional
+
+import httpx
+
 from config import settings
 
 
 class DreamAPIClient:
     """Client for DreamBook API"""
-    
+
     def __init__(self):
         self.base_url = settings.api_base_url
         self.timeout = 120.0  # GigaChat can take longer
-    
+
     async def interpret_dream(
         self,
         dream_text: str,
@@ -22,7 +24,7 @@ class DreamAPIClient:
     ) -> dict:
         """
         Call API to interpret dream
-        
+
         Returns:
             dict with keys: summary, interpretation, recommendations
         """
@@ -30,7 +32,7 @@ class DreamAPIClient:
             "dream_text": dream_text,
             "mode": mode,
         }
-        
+
         # Add context if provided
         context = {}
         if emotions:
@@ -43,10 +45,10 @@ class DreamAPIClient:
             context["life_themes"] = life_themes
         if most_memorable:
             context["most_memorable"] = most_memorable
-        
+
         if context:
             payload["context"] = context
-        
+
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             response = await client.post(
                 f"{self.base_url}/api/v1/interpret-dream",

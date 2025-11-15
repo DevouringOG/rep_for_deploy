@@ -6,10 +6,10 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
+from config import settings
 
 # Import your models
 from src.database.models import Base
-from config import settings
 
 # this is the Alembic Config object
 config = context.config
