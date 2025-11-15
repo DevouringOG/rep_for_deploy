@@ -69,22 +69,22 @@ QUESTION_DETAILS_TEXT = """
 
 # Emotion options
 EMOTIONS = [
-    ("😊", "Радость"),
-    ("😢", "Грусть"),
-    ("😨", "Страх"),
-    ("😡", "Гнев"),
-    ("", "Тревога"),
-    ("😍", "Любовь"),
+    ("joy", "😊 Радость"),
+    ("sadness", "😢 Грусть"),
+    ("fear", "😨 Страх"),
+    ("anger", "😡 Гнев"),
+    ("anxiety", "😰 Тревога"),
+    ("love", "😍 Любовь"),
 ]
 
 # Life themes
 LIFE_THEMES = [
-    ("work", "Работа/учёба"),
-    ("relationships", "Отношения"),
-    ("family", "Семья"),
-    ("health", "Здоровье"),
-    ("future", "Будущее"),
-    ("past", "Прошлое"),
+    ("work", "💼 Работа/учёба"),
+    ("relationships", "❤️ Отношения"),
+    ("family", "👨‍👩‍👧‍👦 Семья"),
+    ("health", "🏥 Здоровье"),
+    ("future", "🔮 Будущее"),
+    ("past", "⏮️ Прошлое"),
 ]
 
 
@@ -102,7 +102,7 @@ async def get_dream_data(dialog_manager: DialogManager, **kwargs):
     return {
         "dream_text": dialog_manager.dialog_data.get("dream_text", ""),
         "selected_emotions": ", ".join(
-            [EMOTIONS[int(e)][1] for e in selected_emotions]
+            [dict(EMOTIONS)[e] for e in selected_emotions]
         ),
         "selected_themes": ", ".join(
             [dict(LIFE_THEMES)[t] for t in selected_themes]
@@ -168,7 +168,7 @@ async def on_emotions_done(
     selected = widget.get_checked()
 
     if selected:
-        emotions_text = ", ".join([EMOTIONS[int(e)][1] for e in selected])
+        emotions_text = ", ".join([dict(EMOTIONS)[e] for e in selected])
         manager.dialog_data["emotions"] = emotions_text
 
     await manager.switch_to(DreamCollectionSG.question_image)
@@ -345,10 +345,10 @@ dream_collection_dialog = Dialog(
         Const(QUESTION_EMOTIONS_TEXT),
         Group(
             Multiselect(
-                Format("☑️ {item[1]}"),
-                Format("⬜️ {item[1]}"),
+                Format("{item[1]} ✅"),
+                Format("{item[1]}"),
                 id="emotions_select",
-                item_id_getter=lambda x: str(EMOTIONS.index(x)),
+                item_id_getter=lambda x: x[0],
                 items=EMOTIONS,
             ),
             width=3,
@@ -402,8 +402,8 @@ dream_collection_dialog = Dialog(
         Const(QUESTION_THEMES_TEXT),
         Group(
             Multiselect(
-                Format("☑️ {item[1]}"),
-                Format("⬜️ {item[1]}"),
+                Format("{item[1]} ✅"),
+                Format("{item[1]}"),
                 id="themes_select",
                 item_id_getter=lambda x: x[0],
                 items=LIFE_THEMES,
@@ -412,7 +412,7 @@ dream_collection_dialog = Dialog(
         ),
         Row(
             Button(
-                Const(" Пропустить"),
+                Const("Пропустить"),
                 id="skip_themes",
                 on_click=on_skip_themes,
             ),

@@ -5,7 +5,6 @@ from aiogram_dialog import DialogManager, StartMode
 
 from src.database.repositories import UserRepository
 from src.states.states import MainMenuSG, OnboardingSG
-from src.texts import WELCOME_TEXT
 
 router = Router()
 
@@ -26,8 +25,7 @@ async def cmd_start(message: Message, dialog_manager: DialogManager, session):
         # Go to main menu
         await dialog_manager.start(MainMenuSG.menu, mode=StartMode.RESET_STACK)
     else:
-        # Start onboarding
-        await message.answer(WELCOME_TEXT)
+        # Start onboarding with welcome screen
         await dialog_manager.start(
-            OnboardingSG.ask_name, mode=StartMode.RESET_STACK
+            OnboardingSG.welcome, mode=StartMode.RESET_STACK
         )

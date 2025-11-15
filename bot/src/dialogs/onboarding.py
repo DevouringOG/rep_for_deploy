@@ -2,16 +2,17 @@
 from aiogram.types import CallbackQuery, Message
 from aiogram_dialog import Dialog, DialogManager, Window
 from aiogram_dialog.widgets.input import TextInput
-from aiogram_dialog.widgets.kbd import Button
+from aiogram_dialog.widgets.kbd import Button, SwitchTo
 from aiogram_dialog.widgets.text import Const
 
 from src.database.repositories import UserRepository
 from src.states.states import MainMenuSG, OnboardingSG
+from src.texts import WELCOME_TEXT
 
 ASK_NAME_TEXT = """
 👤 <b>Как я могу к тебе обращаться?</b>
 
-Напиши своё имя или никнейм.
+Напиши своё имя.
 """
 
 ASK_AGE_TEXT = """
@@ -109,6 +110,16 @@ async def save_user_profile(manager: DialogManager):
 
 # Dialog definition
 onboarding_dialog = Dialog(
+    # Window 0: Welcome screen
+    Window(
+        Const(WELCOME_TEXT),
+        SwitchTo(
+            Const("🚀 Начать"),
+            id="start_onboarding",
+            state=OnboardingSG.ask_name,
+        ),
+        state=OnboardingSG.welcome,
+    ),
     # Window 1: Ask name
     Window(
         Const(ASK_NAME_TEXT),

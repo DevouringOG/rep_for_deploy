@@ -6,6 +6,7 @@ class MainMenuSG(StatesGroup):
 
 
 class OnboardingSG(StatesGroup):
+    welcome = State()
     ask_name = State()
     ask_age = State()
 

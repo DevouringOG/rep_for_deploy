@@ -1,6 +1,6 @@
 from aiogram.types import CallbackQuery
 from aiogram_dialog import Dialog, DialogManager, Window
-from aiogram_dialog.widgets.kbd import Button, Cancel, Row, SwitchTo
+from aiogram_dialog.widgets.kbd import Button, Cancel, Row, Start, SwitchTo
 from aiogram_dialog.widgets.text import Const, Format
 
 from src.api_client import DreamAPIClient
@@ -126,6 +126,11 @@ analysis_dialog = Dialog(
             id="switch_mode",
             on_click=on_switch_mode,
         ),
+        Start(
+            Const("🏠 В главное меню"),
+            id="to_menu",
+            state=MainMenuSG.menu,
+        ),
         state=DreamAnalysisSG.summary,
         getter=get_analysis_data,
     ),
@@ -150,6 +155,11 @@ analysis_dialog = Dialog(
             id="switch_mode_interp",
             on_click=on_switch_mode,
         ),
+        Start(
+            Const("🏠 В главное меню"),
+            id="to_menu",
+            state=MainMenuSG.menu,
+        ),
         state=DreamAnalysisSG.interpretation,
         getter=get_analysis_data,
     ),
@@ -173,6 +183,11 @@ analysis_dialog = Dialog(
             Format("{mode_switch_text}"),
             id="switch_mode_rec",
             on_click=on_switch_mode,
+        ),
+        Start(
+            Const("🏠 В главное меню"),
+            id="to_menu",
+            state=MainMenuSG.menu,
         ),
         state=DreamAnalysisSG.recommendations,
         getter=get_analysis_data,
