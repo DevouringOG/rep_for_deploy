@@ -19,10 +19,10 @@ def format_interpretation_simple(data: dict) -> str:
     if not data or not isinstance(data, dict):
         return "Нет интерпретации"
     
-    parts = ["🧠 <b>ПСИХОЛОГИЧЕСКАЯ ИНТЕРПРЕТАЦИЯ</b>\n"]
+    parts = []
     
     # Psychological meaning
-    parts.append("\n<b>🔮 Психологическое значение</b>")
+    parts.append("<b>🔮 Психологическое значение</b>")
     for item in data.get("psychological_meaning", []):
         parts.append(f"• {item}")
     
@@ -44,10 +44,10 @@ def format_recommendations_simple(data: dict) -> str:
     if not data or not isinstance(data, dict):
         return "Нет рекомендаций"
     
-    parts = ["💡 <b>РЕКОМЕНДАЦИИ ДЛЯ САМОРЕФЛЕКСИИ</b>\n"]
+    parts = []
     
     # Reflection questions
-    parts.append("\n<b>❓ Вопросы для рефлексии</b>")
+    parts.append("<b>❓ Вопросы для рефлексии</b>")
     for item in data.get("reflection_questions", []):
         parts.append(f"• {item}")
     
@@ -269,7 +269,7 @@ history_dialog = Dialog(
     
     # Window 4: Recommendations
     Window(
-        Format("💡 <b>РЕКОМЕНДАЦИИ</b>\n\n"),
+        Format("💡 <b>РЕКОМЕНДАЦИИ ДЛЯ САМОРЕФЛЕКСИИ</b>\n\n"),
         Format("{recommendations}\n"),
         Row(
             SwitchTo(

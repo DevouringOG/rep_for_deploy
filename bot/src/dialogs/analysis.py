@@ -141,11 +141,6 @@ analysis_dialog = Dialog(
                 state=DreamAnalysisSG.recommendations,
             ),
         ),
-        Button(
-            Format("{mode_switch_text}"),
-            id="switch_mode_interp",
-            on_click=on_switch_mode,
-        ),
         Start(
             Const("🏠 В главное меню"),
             id="to_menu",
@@ -163,11 +158,6 @@ analysis_dialog = Dialog(
                 id="to_interpretation",
                 state=DreamAnalysisSG.interpretation,
             ),
-        ),
-        Button(
-            Format("{mode_switch_text}"),
-            id="switch_mode_rec",
-            on_click=on_switch_mode,
         ),
         Start(
             Const("🏠 В главное меню"),
