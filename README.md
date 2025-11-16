@@ -60,7 +60,21 @@ docker-compose ps
 
 Бот готов к работе! Найдите его в Telegram и отправьте `/start`.
 
-## 🏗️ Архитектура
+## � Веб-приложение (Frontend)
+
+Также доступен современный веб-интерфейс:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Откройте http://localhost:3000 в браузере.
+
+Подробнее см. [frontend/SETUP.md](frontend/SETUP.md)
+
+## �🏗️ Архитектура
 
 ```
 dreaimyAI/
@@ -90,6 +104,14 @@ dreaimyAI/
 │   │   └── api_client.py # API client
 │   ├── bot.py            # Main bot file
 │   └── requirements.txt
+├── frontend/              # React web application
+│   ├── src/
+│   │   ├── components/   # React components
+│   │   ├── api/         # API client
+│   │   ├── store/       # State management
+│   │   └── App.tsx      # Main app
+│   ├── package.json
+│   └── Dockerfile
 ├── docker-compose.yml    # Docker orchestration
 └── .env                  # Environment variables
 ```
@@ -111,14 +133,31 @@ dreaimyAI/
 - aiogram-dialog - диалоги и меню
 - httpx - API client
 
+**Frontend:**
+
+- React 18 + TypeScript - UI библиотека
+- Vite - современный сборщик
+- TailwindCSS - utility-first CSS
+- Zustand - управление состоянием
+- React Markdown - рендеринг Markdown
+- Axios - HTTP клиент
+- Lucide React - иконки
+
 **Infrastructure:**
 
 - Docker & Docker Compose
-- Nginx (опционально, для production)
+- Nginx (для production фронтенда)
+- PostgreSQL 16
 
 ## 📊 API Документация
 
 API документация доступна по адресу: http://localhost:8000/docs
+
+## 🎯 Доступные интерфейсы
+
+1. **Telegram Bot**: @Dreaimy_bot
+2. **Web App**: http://localhost:3000 (после запуска фронтенда)
+3. **API**: http://localhost:8000
 
 ## 📄 Лицензия
 

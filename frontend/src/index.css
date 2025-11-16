@@ -1,0 +1,125 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #0B0F19;
+  color: #E5E7EB;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Scrollbar styles */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1A1F2E;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2A2F3E;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3A3F4E;
+}
+
+/* Custom animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Markdown styles */
+.markdown {
+  @apply text-gray-200 leading-relaxed;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  @apply font-bold mb-3 mt-4;
+}
+
+.markdown h1 {
+  @apply text-2xl;
+}
+
+.markdown h2 {
+  @apply text-xl;
+}
+
+.markdown h3 {
+  @apply text-lg;
+}
+
+.markdown p {
+  @apply mb-3;
+}
+
+.markdown ul,
+.markdown ol {
+  @apply mb-3 ml-6;
+}
+
+.markdown ul {
+  @apply list-disc;
+}
+
+.markdown ol {
+  @apply list-decimal;
+}
+
+.markdown li {
+  @apply mb-1;
+}
+
+.markdown code {
+  @apply bg-dark-surface px-1.5 py-0.5 rounded text-sm text-blue-400;
+}
+
+.markdown pre {
+  @apply bg-dark-surface p-4 rounded-lg overflow-x-auto mb-3;
+}
+
+.markdown pre code {
+  @apply bg-transparent p-0;
+}
+
+.markdown strong {
+  @apply font-semibold text-white;
+}
+
+.markdown em {
+  @apply italic;
+}
+
+.markdown blockquote {
+  @apply border-l-4 border-primary pl-4 italic my-3 text-gray-400;
+}
