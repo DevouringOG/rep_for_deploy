@@ -45,7 +45,7 @@ services:
       api:
         condition: service_started
     environment:
-      - TELEGRAM_BOT_TOKEN=8204720167:AAFKcNS9jU6nJVCdmNz6KX1h2gsgREnWBrA
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
       - DATABASE_URL=postgresql+asyncpg://dreambook:dreambook_password@postgres:5432/dreambot
       - API_BASE_URL=http://api:8000
 
