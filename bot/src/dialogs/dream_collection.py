@@ -35,7 +35,7 @@ CHOOSE_MODE_TEXT = """
 QUESTION_EMOTIONS_TEXT = """
 <b>Какие эмоции ты испытывал во сне?</b>
 
-Можешь выбрать несколько вариантов.
+Можешь выбрать несколько вариантов или описать своими словами.
 """
 
 QUESTION_IMAGE_TEXT = """
@@ -53,13 +53,25 @@ QUESTION_REPEAT_TEXT = """
 QUESTION_THEMES_TEXT = """
 📖 <b>Какие жизненные темы сейчас актуальны?</b>
 
-Выбери всё, что сейчас важно для тебя.
+Выбери всё, что сейчас важно для тебя, или опиши своими словами.
 """
 
 QUESTION_DETAILS_TEXT = """
 ✨ <b>Есть ли ещё детали, которые хочешь добавить?</b>
 
-Можешь написать любые подробности, которые кажутся важными.
+Можешь написать текстом или отправь голосовое сообщение.
+"""
+
+CUSTOM_EMOTIONS_TEXT = """
+💭 <b>Опиши свои эмоции во сне своими словами</b>
+
+Напиши текстом или отправь голосовое сообщение.
+"""
+
+CUSTOM_THEMES_TEXT = """
+💭 <b>Опиши жизненные темы своими словами</b>
+
+Напиши текстом или отправь голосовое сообщение.
 """
 
 
@@ -223,6 +235,147 @@ async def on_details_text(
     await analyze_dream(manager)
 
 
+async def on_details_voice(
+    message: Message, widget: MessageInput, manager: DialogManager
+):
+    """Handle additional details voice input"""
+    if not message.voice:
+        return
+    
+    # Проверка длительности (макс 60 секунд)
+    if message.voice.duration > 60:
+        await message.answer(
+            "⏱ Голосовое сообщение слишком длинное!\n\n"
+            "Максимальная длительность: 1 минута.\n"
+            "Запишите более короткое сообщение или напишите текстом."
+        )
+        return
+    
+    try:
+        await message.answer("🎤 Распознаю голос...")
+        
+        file = await message.bot.get_file(message.voice.file_id)
+        file_path = f"/tmp/voice_{message.voice.file_id}.ogg"
+        await message.bot.download_file(file.file_path, file_path)
+        
+        api_client = APIClient()
+        recognized_text = await api_client.recognize_speech(file_path)
+        
+        import os
+        os.remove(file_path)
+        
+        if len(recognized_text) < 3:
+            await message.answer("❌ Не удалось распознать текст. Попробуйте еще раз.")
+            return
+        
+        manager.dialog_data["most_memorable"] = recognized_text
+        await message.answer(f"✅ Распознано: {recognized_text}")
+        
+        # Start analysis
+        await analyze_dream(manager)
+        
+    except Exception as e:
+        await message.answer("❌ Ошибка при распознавании. Попробуйте написать текстом.")
+
+
+async def on_custom_emotions_text(
+    message: Message, widget: TextInput, manager: DialogManager, text: str
+):
+    """Handle custom emotions text input"""
+    manager.dialog_data["emotions"] = text
+    await manager.switch_to(DreamCollectionSG.question_image)
+
+
+async def on_custom_emotions_voice(
+    message: Message, widget: MessageInput, manager: DialogManager
+):
+    """Handle custom emotions voice input"""
+    if not message.voice:
+        return
+    
+    # Проверка длительности (макс 60 секунд)
+    if message.voice.duration > 60:
+        await message.answer(
+            "⏱ Голосовое сообщение слишком длинное!\n\n"
+            "Максимальная длительность: 1 минута.\n"
+            "Запишите более короткое сообщение или напишите текстом."
+        )
+        return
+    
+    try:
+        await message.answer("🎤 Распознаю голос...")
+        
+        file = await message.bot.get_file(message.voice.file_id)
+        file_path = f"/tmp/voice_{message.voice.file_id}.ogg"
+        await message.bot.download_file(file.file_path, file_path)
+        
+        api_client = APIClient()
+        recognized_text = await api_client.recognize_speech(file_path)
+        
+        import os
+        os.remove(file_path)
+        
+        if len(recognized_text) < 3:
+            await message.answer("❌ Не удалось распознать текст. Попробуйте еще раз.")
+            return
+        
+        manager.dialog_data["emotions"] = recognized_text
+        await message.answer(f"✅ Распознано: {recognized_text}")
+        await manager.switch_to(DreamCollectionSG.question_image)
+        
+    except Exception as e:
+        await message.answer("❌ Ошибка при распознавании. Попробуйте написать текстом.")
+
+
+async def on_custom_themes_text(
+    message: Message, widget: TextInput, manager: DialogManager, text: str
+):
+    """Handle custom themes text input"""
+    manager.dialog_data["life_themes"] = text
+    await manager.switch_to(DreamCollectionSG.question_details)
+
+
+async def on_custom_themes_voice(
+    message: Message, widget: MessageInput, manager: DialogManager
+):
+    """Handle custom themes voice input"""
+    if not message.voice:
+        return
+    
+    # Проверка длительности (макс 60 секунд)
+    if message.voice.duration > 60:
+        await message.answer(
+            "⏱ Голосовое сообщение слишком длинное!\n\n"
+            "Максимальная длительность: 1 минута.\n"
+            "Запишите более короткое сообщение или напишите текстом."
+        )
+        return
+    
+    try:
+        await message.answer("🎤 Распознаю голос...")
+        
+        file = await message.bot.get_file(message.voice.file_id)
+        file_path = f"/tmp/voice_{message.voice.file_id}.ogg"
+        await message.bot.download_file(file.file_path, file_path)
+        
+        api_client = APIClient()
+        recognized_text = await api_client.recognize_speech(file_path)
+        
+        import os
+        os.remove(file_path)
+        
+        if len(recognized_text) < 3:
+            await message.answer("❌ Не удалось распознать текст. Попробуйте еще раз.")
+            return
+        
+        manager.dialog_data["life_themes"] = recognized_text
+        await message.answer(f"✅ Распознано: {recognized_text}")
+        await manager.switch_to(DreamCollectionSG.question_details)
+        
+    except Exception as e:
+        await message.answer("❌ Ошибка при распознавании. Попробуйте написать текстом.")
+
+
 # Button handlers
 async def on_quick_mode(
     callback: CallbackQuery, button: Button, manager: DialogManager
@@ -261,6 +414,13 @@ async def on_skip_emotions(
 ):
     """Skip emotions"""
     await manager.switch_to(DreamCollectionSG.question_image)
+
+
+async def on_custom_emotions(
+    callback: CallbackQuery, button: Button, manager: DialogManager
+):
+    """Switch to custom emotions input"""
+    await manager.switch_to(DreamCollectionSG.custom_emotions)
 
 
 async def on_skip_image(
@@ -320,6 +480,13 @@ async def on_skip_themes(
 ):
     """Skip themes"""
     await manager.switch_to(DreamCollectionSG.question_details)
+
+
+async def on_custom_themes(
+    callback: CallbackQuery, button: Button, manager: DialogManager
+):
+    """Switch to custom themes input"""
+    await manager.switch_to(DreamCollectionSG.custom_themes)
 
 
 async def on_skip_details(
@@ -451,7 +618,11 @@ dream_collection_dialog = Dialog(
             ),
             width=2,
         ),
-        
+            Button(
+                Const("✍️ Своими словами"),
+                id="custom_emotions",
+                on_click=on_custom_emotions,
+            ),
         Row(
             SwitchTo(
                 Const("◀️ Назад"),
@@ -459,10 +630,10 @@ dream_collection_dialog = Dialog(
                 state=DreamCollectionSG.choose_mode,
             ),
             Button(
-            Const("✅ Продолжить"),
-            id="emotions_done",
-            on_click=on_emotions_done,
-        ),
+                Const("✅ Продолжить"),
+                id="emotions_done",
+                on_click=on_emotions_done,
+            ),
             Button(
                 Const("⏭️ Пропустить"),
                 id="skip_emotions",
@@ -471,6 +642,31 @@ dream_collection_dialog = Dialog(
         ),
         state=DreamCollectionSG.question_emotions,
         getter=get_dream_data,
+    ),
+    # Window 3a: Custom emotions input
+    Window(
+        Const(CUSTOM_EMOTIONS_TEXT),
+        TextInput(
+            id="custom_emotions_input",
+            on_success=on_custom_emotions_text,
+        ),
+        MessageInput(
+            func=on_custom_emotions_voice,
+            content_types=[ContentType.VOICE],
+        ),
+        Row(
+            SwitchTo(
+                Const("◀️ Назад"),
+                id="back_to_emotions_select",
+                state=DreamCollectionSG.question_emotions,
+            ),
+            Button(
+                Const("⏭️ Пропустить"),
+                id="skip_custom_emotions",
+                on_click=on_skip_emotions,
+            ),
+        ),
+        state=DreamCollectionSG.custom_emotions,
     ),
     # Window 4: Memorable image
     Window(
@@ -529,15 +725,22 @@ dream_collection_dialog = Dialog(
             width=2,
         ),
 
+            Button(
+                Const("✍️ Своими словами"),
+                id="custom_themes",
+                on_click=on_custom_themes,
+            ),
         Row(
             SwitchTo(
                 Const("◀️ Назад"),
                 id="back_to_repeat",
                 state=DreamCollectionSG.question_repeat,
             ),
-                    Button(
-            Const("✅ Продолжить"), id="themes_done", on_click=on_themes_done
-        ),
+            Button(
+                Const("✅ Продолжить"), 
+                id="themes_done", 
+                on_click=on_themes_done
+            ),
             Button(
                 Const("⏭️ Пропустить"),
                 id="skip_themes",
@@ -547,12 +750,41 @@ dream_collection_dialog = Dialog(
         state=DreamCollectionSG.question_themes,
         getter=get_dream_data,
     ),
+    # Window 6a: Custom themes input
+    Window(
+        Const(CUSTOM_THEMES_TEXT),
+        TextInput(
+            id="custom_themes_input",
+            on_success=on_custom_themes_text,
+        ),
+        MessageInput(
+            func=on_custom_themes_voice,
+            content_types=[ContentType.VOICE],
+        ),
+        Row(
+            SwitchTo(
+                Const("◀️ Назад"),
+                id="back_to_themes_select",
+                state=DreamCollectionSG.question_themes,
+            ),
+            Button(
+                Const("⏭️ Пропустить"),
+                id="skip_custom_themes",
+                on_click=on_skip_themes,
+            ),
+        ),
+        state=DreamCollectionSG.custom_themes,
+    ),
     # Window 7: Additional details
     Window(
         Const(QUESTION_DETAILS_TEXT),
         TextInput(
             id="details_input",
             on_success=on_details_text,
+        ),
+        MessageInput(
+            func=on_details_voice,
+            content_types=[ContentType.VOICE],
         ),
         Row(
             SwitchTo(

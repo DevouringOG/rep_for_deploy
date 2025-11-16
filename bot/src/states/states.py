@@ -16,9 +16,11 @@ class DreamCollectionSG(StatesGroup):
     choose_mode = State()
 
     question_emotions = State()
+    custom_emotions = State()
     question_image = State()
     question_repeat = State()
     question_themes = State()
+    custom_themes = State()
     question_details = State()
 
 
