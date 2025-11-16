@@ -144,7 +144,7 @@ wheels = [
 ]
 
 [[package]]
-name = "dreambookai-api"
+name = "dreaimyai-api"
 version = "1.0.0"
 source = { virtual = "." }
 dependencies = [

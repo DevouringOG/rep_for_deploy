@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     webhook_url: str | None = None
     webhook_path: str = "/webhook"
 
-    bot_name: str = "DreamBook AI"
+    bot_name: str = "dreaimy AI"
     bot_version: str = "1.0.0"
 
 

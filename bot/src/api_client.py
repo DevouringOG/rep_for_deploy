@@ -6,7 +6,7 @@ from config import settings
 
 
 class APIClient:
-    """Universal client for DreamBook API"""
+    """Universal client for dreaimy API"""
 
     def __init__(self):
         self.base_url = settings.api_base_url.rstrip("/")

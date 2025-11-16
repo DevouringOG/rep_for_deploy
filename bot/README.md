@@ -1,4 +1,4 @@
-# DreamBook AI - Telegram Bot
+# dreaimy AI - Telegram Bot
 
 Telegram бот для анализа снов с использованием GigaChat AI.
 

@@ -2,17 +2,17 @@ services:
   # PostgreSQL для бота
   postgres:
     image: postgres:16-alpine
-    container_name: dreambook_postgres
+    container_name: dreaimy_postgres
     environment:
-      POSTGRES_USER: dreambook
-      POSTGRES_PASSWORD: dreambook_password
-      POSTGRES_DB: dreambot
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U dreambook" ]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -22,7 +22,7 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
-    container_name: dreambook_api
+    container_name: dreaimy_api
     ports:
       - "8000:8000"
     environment:
@@ -38,7 +38,7 @@ services:
     build:
       context: ./bot
       dockerfile: Dockerfile
-    container_name: dreambook_bot
+    container_name: dreaimy_bot
     depends_on:
       postgres:
         condition: service_healthy
@@ -46,7 +46,7 @@ services:
         condition: service_started
     environment:
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
-      - DATABASE_URL=postgresql+asyncpg://dreambook:dreambook_password@postgres:5432/dreambot
+      - DATABASE_URL=${DATABASE_URL}
       - API_BASE_URL=http://api:8000
 
     volumes:

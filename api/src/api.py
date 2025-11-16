@@ -24,7 +24,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="DreamBook AI",
+    title="dreaimy AI",
     description="Dream interpretation API powered by GigaChat",
     version="1.0.0",
     lifespan=lifespan,
