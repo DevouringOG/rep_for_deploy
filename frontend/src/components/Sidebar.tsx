@@ -16,12 +16,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ dreams, onNewChat, onSelectDre
     <>
       {/* Mobile overlay */}
       {sidebarOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
-      
+
       {/* Sidebar */}
       <div className={`
         fixed lg:static inset-y-0 left-0 z-50
@@ -79,7 +79,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ dreams, onNewChat, onSelectDre
                 </div>
               </button>
             ))}
-            
+
             {dreams.length === 0 && (
               <div className="text-center py-8 text-gray-500 text-sm">
                 <Moon className="w-12 h-12 mx-auto mb-2 opacity-30" />

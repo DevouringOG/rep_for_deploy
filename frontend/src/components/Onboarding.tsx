@@ -14,9 +14,9 @@ export const Onboarding: React.FC = () => {
     try {
       // Generate random telegram_id for anonymous session
       const telegramId = Math.floor(Math.random() * 1000000000);
-      
+
       console.log('Creating user with telegram_id:', telegramId);
-      
+
       const user = await userAPI.createOrGet({
         telegram_id: telegramId,
         nickname: nickname || 'Аноним',
@@ -25,10 +25,10 @@ export const Onboarding: React.FC = () => {
         can_process_voice: false,
         onboarding_completed: true,
       });
-      
+
       console.log('User created:', user);
       console.log('User telegram_id:', user.telegram_id);
-      
+
       setUser(user);
       setOnboardingData({ nickname, age: age ? parseInt(age) : undefined });
     } catch (error) {
@@ -138,9 +138,8 @@ export const Onboarding: React.FC = () => {
               {steps.map((_, index) => (
                 <div
                   key={index}
-                  className={`h-2 flex-1 rounded-full ${
-                    index <= onboardingStep ? 'bg-primary' : 'bg-dark-border'
-                  }`}
+                  className={`h-2 flex-1 rounded-full ${index <= onboardingStep ? 'bg-primary' : 'bg-dark-border'
+                    }`}
                 />
               ))}
             </div>

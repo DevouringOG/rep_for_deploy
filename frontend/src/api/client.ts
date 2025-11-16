@@ -68,7 +68,7 @@ export const userAPI = {
     const response = await api.post('/api/v1/users', userData);
     return response.data;
   },
-  
+
   get: async (telegramId: number): Promise<User> => {
     const response = await api.get(`/api/v1/users/${telegramId}`);
     return response.data;
@@ -80,19 +80,19 @@ export const dreamAPI = {
     const response = await api.post('/api/v1/dreams', dreamData);
     return response.data;
   },
-  
+
   getAll: async (telegramId: number, limit: number = 20, offset: number = 0): Promise<{ dreams: Dream[], total: number }> => {
     const response = await api.get(`/api/v1/dreams/user/${telegramId}`, {
       params: { limit, offset }
     });
     return response.data;
   },
-  
+
   getById: async (dreamId: number): Promise<Dream> => {
     const response = await api.get(`/api/v1/dreams/${dreamId}`);
     return response.data;
   },
-  
+
   delete: async (dreamId: number): Promise<void> => {
     await api.delete(`/api/v1/dreams/${dreamId}`);
   },

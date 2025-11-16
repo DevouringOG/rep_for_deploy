@@ -152,13 +152,13 @@ function App() {
     console.log('analyzeDream called with mode:', mode);
     console.log('Current user:', user);
     console.log('User telegram_id:', user?.telegram_id);
-    
+
     if (!user) {
       console.error('No user found!');
       addMessage('assistant', '😔 Ошибка: пользователь не найден. Пожалуйста, обновите страницу.');
       return;
     }
-    
+
     if (!user.telegram_id) {
       console.error('User telegram_id is undefined!', user);
       addMessage('assistant', '😔 Ошибка: ID пользователя не определён. Пожалуйста, обновите страницу.');
@@ -180,10 +180,10 @@ function App() {
         life_themes: currentDream.life_themes,
         mode,
       };
-      
+
       console.log('Sending dream data:', dreamData);
 
-      
+
       console.log('Sending dream data:', dreamData);
 
       const dream = await dreamAPI.create(dreamData);
@@ -205,9 +205,9 @@ function App() {
       console.error('Error analyzing dream:', error);
       console.error('Error response:', error.response);
       console.error('Error data:', error.response?.data);
-      
+
       let errorMessage = 'Неизвестная ошибка';
-      
+
       if (error.response?.data?.detail) {
         // If detail is array of validation errors
         if (Array.isArray(error.response.data.detail)) {
@@ -222,7 +222,7 @@ function App() {
       } else if (error.message) {
         errorMessage = error.message;
       }
-      
+
       addMessage('assistant', `😔 Произошла ошибка при анализе:\n\n${errorMessage}\n\nПопробуйте еще раз или начните новый чат.`);
       setChatFlow(ChatFlow.INITIAL);
     } finally {

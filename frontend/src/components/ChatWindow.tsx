@@ -15,10 +15,10 @@ interface ChatWindowProps {
   isLoading?: boolean;
 }
 
-export const ChatWindow: React.FC<ChatWindowProps> = ({ 
-  messages, 
-  onSendMessage, 
-  isLoading = false 
+export const ChatWindow: React.FC<ChatWindowProps> = ({
+  messages,
+  onSendMessage,
+  isLoading = false
 }) => {
   const [input, setInput] = React.useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -65,13 +65,12 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'} animate-fadeIn`}
               >
                 <div
-                  className={`max-w-[80%] rounded-lg px-4 py-3 ${
-                    message.role === 'user'
+                  className={`max-w-[80%] rounded-lg px-4 py-3 ${message.role === 'user'
                       ? 'bg-primary text-white'
                       : message.role === 'assistant'
-                      ? 'bg-dark-surface text-gray-100'
-                      : 'bg-dark-hover text-gray-400 text-sm'
-                  }`}
+                        ? 'bg-dark-surface text-gray-100'
+                        : 'bg-dark-hover text-gray-400 text-sm'
+                    }`}
                 >
                   {message.role === 'assistant' ? (
                     <div className="markdown">
@@ -81,9 +80,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     <div className="whitespace-pre-wrap">{message.content}</div>
                   )}
                   <div className="text-xs opacity-60 mt-2">
-                    {message.timestamp.toLocaleTimeString('ru-RU', { 
-                      hour: '2-digit', 
-                      minute: '2-digit' 
+                    {message.timestamp.toLocaleTimeString('ru-RU', {
+                      hour: '2-digit',
+                      minute: '2-digit'
                     })}
                   </div>
                 </div>
