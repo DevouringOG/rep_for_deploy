@@ -42,7 +42,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   return (
     <div className="flex flex-col h-full">
       {/* Messages area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-6">
+      <div className="flex-1 overflow-y-auto p-8 space-y-6">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center px-4">
             <div className="max-w-md">
@@ -66,10 +66,10 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
               >
                 <div
                   className={`max-w-[80%] rounded-lg px-4 py-3 ${message.role === 'user'
-                      ? 'bg-primary text-white'
-                      : message.role === 'assistant'
-                        ? 'bg-dark-surface text-gray-100'
-                        : 'bg-dark-hover text-gray-400 text-sm'
+                    ? 'bg-primary text-white'
+                    : message.role === 'assistant'
+                      ? 'bg-dark-surface text-gray-100'
+                      : 'bg-dark-hover text-gray-400 text-sm'
                     }`}
                 >
                   {message.role === 'assistant' ? (
@@ -122,12 +122,12 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             <button
               type="submit"
               disabled={!input.trim() || isLoading}
-              className="px-6 bg-primary hover:bg-primary-hover disabled:bg-gray-700 disabled:cursor-not-allowed rounded-lg transition-colors self-end"
+              className="px-8 py-4 bg-primary hover:bg-primary-hover disabled:bg-gray-700 disabled:cursor-not-allowed rounded-lg transition-colors self-end"
             >
               {isLoading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-6 h-6 animate-spin" />
               ) : (
-                <Send className="w-5 h-5" />
+                <Send className="w-6 h-6" />
               )}
             </button>
           </div>

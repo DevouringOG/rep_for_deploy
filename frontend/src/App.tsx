@@ -43,7 +43,7 @@ function App() {
     console.log('User from store:', user);
     console.log('User telegram_id:', user?.telegram_id);
     console.log('LocalStorage:', localStorage.getItem('dreaimy-storage'));
-    
+
     // Set hardcoded user if not already set
     if (!user) {
       setUser({
@@ -206,48 +206,48 @@ function App() {
       // Helper to format array or object fields
       const formatField = (field: any): string => {
         if (!field) return 'Нет данных';
-        
+
         if (typeof field === 'string') return field;
-        
+
         if (Array.isArray(field)) {
           return field.map((item, index) => `${index + 1}. ${item}`).join('\n\n');
         }
-        
+
         if (typeof field === 'object') {
           // If it's an object with array fields (like the GigaChat response)
           const parts: string[] = [];
-          
+
           if (field.psychological_meaning) {
-            parts.push('**Психологическое значение:**\n' + 
-              (Array.isArray(field.psychological_meaning) 
+            parts.push('**Психологическое значение:**\n' +
+              (Array.isArray(field.psychological_meaning)
                 ? field.psychological_meaning.map((item: string, i: number) => `${i + 1}. ${item}`).join('\n\n')
                 : field.psychological_meaning));
           }
-          
+
           if (field.main_symbols) {
-            parts.push('**Основные символы:**\n' + 
+            parts.push('**Основные символы:**\n' +
               (Array.isArray(field.main_symbols)
                 ? field.main_symbols.map((item: string) => `• ${item}`).join('\n')
                 : field.main_symbols));
           }
-          
+
           if (field.life_themes_connection) {
-            parts.push('**Связь с жизненными темами:**\n' + 
+            parts.push('**Связь с жизненными темами:**\n' +
               (Array.isArray(field.life_themes_connection)
                 ? field.life_themes_connection.map((item: string, i: number) => `${i + 1}. ${item}`).join('\n\n')
                 : field.life_themes_connection));
           }
-          
+
           if (field.previous_dreams_connection) {
-            parts.push('**Связь с предыдущими снами:**\n' + 
+            parts.push('**Связь с предыдущими снами:**\n' +
               (Array.isArray(field.previous_dreams_connection)
                 ? field.previous_dreams_connection.map((item: string) => `• ${item}`).join('\n')
                 : field.previous_dreams_connection));
           }
-          
+
           return parts.length > 0 ? parts.join('\n\n') : JSON.stringify(field, null, 2);
         }
-        
+
         return String(field);
       };
 

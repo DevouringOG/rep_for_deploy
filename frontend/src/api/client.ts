@@ -73,7 +73,7 @@ export const userAPI = {
       telegram_id: user.id,
     };
   },
-  
+
   get: async (telegramId: number): Promise<User> => {
     const response = await api.get(`/api/v1/users/${telegramId}`);
     const user = response.data;
@@ -82,7 +82,7 @@ export const userAPI = {
       telegram_id: user.id,
     };
   },
-};export const dreamAPI = {
+}; export const dreamAPI = {
   create: async (dreamData: DreamCreate): Promise<Dream> => {
     const response = await api.post('/api/v1/dreams', dreamData);
     return response.data;
