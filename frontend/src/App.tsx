@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { ChatWindow, Message } from './components/ChatWindow';
-import { Onboarding } from './components/Onboarding';
 import { useStore } from './store/useStore';
-import { dreamAPI, Dream } from './api/client';
+import { dreamAPI, Dream, DreamCreate } from './api/client';
 
 // Helper to generate unique IDs
 const generateId = () => Math.random().toString(36).substr(2, 9);
@@ -22,7 +21,7 @@ enum ChatFlow {
 }
 
 function App() {
-  const { user, dreams, setDreams, addDream } = useStore();
+  const { user, dreams, setDreams, addDream, setUser } = useStore();
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [chatFlow, setChatFlow] = useState<ChatFlow>(ChatFlow.INITIAL);
@@ -35,12 +34,30 @@ function App() {
     mode?: 'short' | 'detailed';
   }>({});
 
+  // Hardcoded user ID - always use this ID
+  const HARDCODED_USER_ID = 999999999;
+
   // Debug logging
   useEffect(() => {
     console.log('=== App Component Mounted ===');
     console.log('User from store:', user);
     console.log('User telegram_id:', user?.telegram_id);
     console.log('LocalStorage:', localStorage.getItem('dreaimy-storage'));
+    
+    // Set hardcoded user if not already set
+    if (!user) {
+      setUser({
+        id: HARDCODED_USER_ID,
+        telegram_id: HARDCODED_USER_ID,
+        username: null,
+        nickname: 'Артём',
+        age: null,
+        can_save_dreams: true,
+        can_process_voice: false,
+        onboarding_completed: true,
+        created_at: new Date().toISOString(),
+      });
+    }
   }, []);
 
   useEffect(() => {
@@ -151,25 +168,20 @@ function App() {
   const analyzeDream = async (mode: 'short' | 'detailed') => {
     console.log('analyzeDream called with mode:', mode);
     console.log('Current user:', user);
-    console.log('User telegram_id:', user?.telegram_id);
-
-    if (!user) {
-      console.error('No user found!');
-      addMessage('assistant', '😔 Ошибка: пользователь не найден. Пожалуйста, обновите страницу.');
-      return;
-    }
-
-    if (!user.telegram_id) {
-      console.error('User telegram_id is undefined!', user);
-      addMessage('assistant', '😔 Ошибка: ID пользователя не определён. Пожалуйста, обновите страницу.');
-      return;
-    }
 
     setChatFlow(ChatFlow.ANALYZING);
     setIsLoading(true);
 
     try {
       addMessage('system', `Начинаю ${mode === 'short' ? 'краткий' : 'детальный'} анализ...`);
+
+      // Use user's telegram_id if available
+      if (!user?.telegram_id) {
+        addMessage('assistant', '😔 Ошибка: пользователь не найден. Пожалуйста, пройдите онбординг заново.');
+        setChatFlow(ChatFlow.INITIAL);
+        setIsLoading(false);
+        return;
+      }
 
       const dreamData = {
         telegram_id: user.telegram_id,
@@ -189,13 +201,61 @@ function App() {
       const dream = await dreamAPI.create(dreamData);
 
       console.log('Dream analysis result:', dream);
+      console.log('Full dream object:', JSON.stringify(dream, null, 2));
 
-      // Format result
+      // Helper to format array or object fields
+      const formatField = (field: any): string => {
+        if (!field) return 'Нет данных';
+        
+        if (typeof field === 'string') return field;
+        
+        if (Array.isArray(field)) {
+          return field.map((item, index) => `${index + 1}. ${item}`).join('\n\n');
+        }
+        
+        if (typeof field === 'object') {
+          // If it's an object with array fields (like the GigaChat response)
+          const parts: string[] = [];
+          
+          if (field.psychological_meaning) {
+            parts.push('**Психологическое значение:**\n' + 
+              (Array.isArray(field.psychological_meaning) 
+                ? field.psychological_meaning.map((item: string, i: number) => `${i + 1}. ${item}`).join('\n\n')
+                : field.psychological_meaning));
+          }
+          
+          if (field.main_symbols) {
+            parts.push('**Основные символы:**\n' + 
+              (Array.isArray(field.main_symbols)
+                ? field.main_symbols.map((item: string) => `• ${item}`).join('\n')
+                : field.main_symbols));
+          }
+          
+          if (field.life_themes_connection) {
+            parts.push('**Связь с жизненными темами:**\n' + 
+              (Array.isArray(field.life_themes_connection)
+                ? field.life_themes_connection.map((item: string, i: number) => `${i + 1}. ${item}`).join('\n\n')
+                : field.life_themes_connection));
+          }
+          
+          if (field.previous_dreams_connection) {
+            parts.push('**Связь с предыдущими снами:**\n' + 
+              (Array.isArray(field.previous_dreams_connection)
+                ? field.previous_dreams_connection.map((item: string) => `• ${item}`).join('\n')
+                : field.previous_dreams_connection));
+          }
+          
+          return parts.length > 0 ? parts.join('\n\n') : JSON.stringify(field, null, 2);
+        }
+        
+        return String(field);
+      };
+
       let resultMessage = '';
       if (mode === 'short') {
-        resultMessage = `## 🌙 Краткий анализ вашего сна\n\n${dream.interpretation || ''}\n\n### 🔮 Символы\n${dream.symbols || ''}\n\n### 🧠 Психологические аспекты\n${dream.psychological_aspects || ''}`;
+        resultMessage = `## 🌙 Краткий анализ вашего сна\n\n${formatField(dream.interpretation)}`;
       } else {
-        resultMessage = `## 🌙 Детальный анализ вашего сна\n\n${dream.interpretation || ''}\n\n### 🔮 Символы\n${dream.symbols || ''}\n\n### 🧠 Психологические аспекты\n${dream.psychological_aspects || ''}\n\n### 💡 Рекомендации\n${dream.recommendations || ''}\n\n### 🔗 Связанные символы\n${dream.related_symbols || ''}\n\n### 📊 Паттерны\n${dream.patterns || ''}`;
+        resultMessage = `## 🌙 Детальный анализ вашего сна\n\n${formatField(dream.interpretation)}\n\n### � Дополнительная информация\n\n${formatField(dream.recommendations)}`;
       }
 
       addMessage('assistant', resultMessage);
@@ -248,10 +308,7 @@ function App() {
     addMessage('assistant', resultMessage);
   };
 
-  if (!user) {
-    return <Onboarding />;
-  }
-
+  // Always show main UI (no onboarding needed)
   return (
     <div className="flex h-screen bg-dark-bg text-white">
       <Sidebar

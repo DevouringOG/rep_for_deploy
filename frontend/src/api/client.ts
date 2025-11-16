@@ -66,16 +66,23 @@ export interface UserCreate {
 export const userAPI = {
   createOrGet: async (userData: UserCreate): Promise<User> => {
     const response = await api.post('/api/v1/users', userData);
-    return response.data;
+    // Map id to telegram_id for compatibility
+    const user = response.data;
+    return {
+      ...user,
+      telegram_id: user.id,
+    };
   },
-
+  
   get: async (telegramId: number): Promise<User> => {
     const response = await api.get(`/api/v1/users/${telegramId}`);
-    return response.data;
+    const user = response.data;
+    return {
+      ...user,
+      telegram_id: user.id,
+    };
   },
-};
-
-export const dreamAPI = {
+};export const dreamAPI = {
   create: async (dreamData: DreamCreate): Promise<Dream> => {
     const response = await api.post('/api/v1/dreams', dreamData);
     return response.data;
