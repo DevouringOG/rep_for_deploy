@@ -1,4 +1,3 @@
-
 from aiogram.types import CallbackQuery, Message
 from aiogram_dialog import Dialog, DialogManager, Window
 from aiogram_dialog.widgets.input import TextInput
@@ -144,7 +143,11 @@ onboarding_dialog = Dialog(
                 id="back_to_name",
                 state=OnboardingSG.ask_name,
             ),
-            Button(Const("⏭️ Пропустить"), id="skip_age", on_click=on_skip_age),
+            Button(
+                Const("⏭️ Пропустить"),
+                id="skip_age",
+                on_click=on_skip_age,
+            ),
         ),
         state=OnboardingSG.ask_age,
         getter=get_onboarding_data,

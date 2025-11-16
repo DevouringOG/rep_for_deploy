@@ -186,19 +186,20 @@ class APIClient:
             HTTPException: If recognition fails
         """
         async with httpx.AsyncClient(timeout=self.timeout) as client:
-            with open(audio_file_path, 'rb') as audio_file:
+            with open(audio_file_path, "rb") as audio_file:
                 files = {
-                    'audio': ('voice.ogg', audio_file, 'audio/ogg;codecs=opus')
+                    "audio": ("voice.ogg", audio_file, "audio/ogg;codecs=opus")
                 }
                 response = await client.post(
-                    f"{self.base_url}/api/v1/speech/recognize",
-                    files=files
+                    f"{self.base_url}/api/v1/speech/recognize", files=files
                 )
                 response.raise_for_status()
                 data = response.json()
-                return data['text']
+                return data["text"]
 
-    async def synthesize_speech(self, text: str, voice: str = "Nec_24000") -> bytes:
+    async def synthesize_speech(
+        self, text: str, voice: str = "Nec_24000"
+    ) -> bytes:
         """
         Synthesize speech from text
 
@@ -215,15 +216,14 @@ class APIClient:
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             response = await client.post(
                 f"{self.base_url}/api/v1/speech/synthesize",
-                json={
-                    "text": text,
-                    "voice": voice
-                }
+                json={"text": text, "voice": voice},
             )
             response.raise_for_status()
             return response.content
 
-    async def update_voice_preference(self, telegram_id: int, voice: str) -> dict:
+    async def update_voice_preference(
+        self, telegram_id: int, voice: str
+    ) -> dict:
         """
         Update user's voice preference
 
@@ -237,7 +237,7 @@ class APIClient:
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             response = await client.patch(
                 f"{self.base_url}/api/v1/users/{telegram_id}",
-                json={"voice_preference": voice}
+                json={"voice_preference": voice},
             )
             response.raise_for_status()
             return response.json()

@@ -15,7 +15,7 @@ async def create_or_get_user(
 ):
     """Create a new user or get existing one"""
     repo = UserRepository(session)
-    
+
     user, created = await repo.get_or_create(
         telegram_id=user_data.telegram_id,
         username=user_data.username,
@@ -25,7 +25,7 @@ async def create_or_get_user(
         can_process_voice=user_data.can_process_voice,
         onboarding_completed=user_data.onboarding_completed,
     )
-    
+
     return user
 
 
@@ -37,10 +37,10 @@ async def get_user(
     """Get user by Telegram ID"""
     repo = UserRepository(session)
     user = await repo.get_by_telegram_id(telegram_id)
-    
+
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-    
+
     return user
 
 
@@ -52,14 +52,14 @@ async def update_user(
 ):
     """Update user profile"""
     repo = UserRepository(session)
-    
+
     # Check if user exists
     user = await repo.get_by_telegram_id(telegram_id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-    
+
     # Update user
     update_data = user_data.model_dump(exclude_unset=True)
     updated_user = await repo.update(telegram_id, **update_data)
-    
+
     return updated_user

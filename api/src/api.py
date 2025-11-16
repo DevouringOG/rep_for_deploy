@@ -1,9 +1,9 @@
 import json
 import re
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from contextlib import asynccontextmanager
 from pydantic import ValidationError
 
 from config import parse_config
@@ -11,7 +11,7 @@ from src.database.engine import init_db
 from src.gigachat_client import call_gigachat
 from src.models import DreamRequest, DreamResponse
 from src.prompt_builder import build_prompt
-from src.routers import users_router, dreams_router, speech_router
+from src.routers import dreams_router, speech_router, users_router
 
 settings = parse_config()
 
@@ -61,7 +61,9 @@ async def interpret_dream(request: DreamRequest):
         # Remove markdown code blocks if present
         if json_text.startswith("```"):
             # Extract content between ``` markers
-            match = re.search(r"```(?:json)?\s*(\{.*\})\s*```", json_text, re.DOTALL)
+            match = re.search(
+                r"```(?:json)?\s*(\{.*\})\s*```", json_text, re.DOTALL
+            )
             if match:
                 json_text = match.group(1)
             else:
@@ -80,11 +82,18 @@ async def interpret_dream(request: DreamRequest):
 
         # Validate structure using Pydantic
         try:
-            from src.models import InterpretationStructure, RecommendationsStructure
-            
-            interpretation_data = InterpretationStructure(**parsed_response["interpretation"])
-            recommendations_data = RecommendationsStructure(**parsed_response["recommendations"])
-            
+            from src.models import (
+                InterpretationStructure,
+                RecommendationsStructure,
+            )
+
+            interpretation_data = InterpretationStructure(
+                **parsed_response["interpretation"]
+            )
+            recommendations_data = RecommendationsStructure(
+                **parsed_response["recommendations"]
+            )
+
             return DreamResponse(
                 interpretation=interpretation_data,
                 recommendations=recommendations_data,
@@ -92,7 +101,7 @@ async def interpret_dream(request: DreamRequest):
         except (KeyError, TypeError, ValidationError) as e:
             raise HTTPException(
                 status_code=500,
-                detail=f"AI response has invalid structure: {str(e)}"
+                detail=f"AI response has invalid structure: {str(e)}",
             )
 
     except HTTPException:

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import delete, select, update, func
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.models import Dream, User
@@ -21,17 +21,10 @@ class UserRepository:
         return result.scalar_one_or_none()
 
     async def create(
-        self,
-        telegram_id: int,
-        username: Optional[str] = None,
-        **kwargs
+        self, telegram_id: int, username: Optional[str] = None, **kwargs
     ) -> User:
         """Create new user"""
-        user = User(
-            id=telegram_id,
-            username=username,
-            **kwargs
-        )
+        user = User(id=telegram_id, username=username, **kwargs)
         self.session.add(user)
         await self.session.commit()
         await self.session.refresh(user)
@@ -42,29 +35,23 @@ class UserRepository:
     ) -> tuple[User, bool]:
         """Get existing user or create new one. Returns (user, created)"""
         user = await self.get_by_telegram_id(telegram_id)
-        
+
         if user is None:
             user = await self.create(telegram_id, username, **kwargs)
             return user, True
-        
+
         return user, False
 
-    async def update(
-        self,
-        telegram_id: int,
-        **kwargs
-    ) -> Optional[User]:
+    async def update(self, telegram_id: int, **kwargs) -> Optional[User]:
         """Update user profile"""
         update_data = {k: v for k, v in kwargs.items() if v is not None}
         update_data["updated_at"] = datetime.utcnow()
-        
+
         await self.session.execute(
-            update(User)
-            .where(User.id == telegram_id)
-            .values(**update_data)
+            update(User).where(User.id == telegram_id).values(**update_data)
         )
         await self.session.commit()
-        
+
         return await self.get_by_telegram_id(telegram_id)
 
 
@@ -99,10 +86,12 @@ class DreamRepository:
         """Get user's dreams with pagination. Returns (dreams, total_count)"""
         # Get total count
         count_result = await self.session.execute(
-            select(func.count()).select_from(Dream).where(Dream.user_id == user_id)
+            select(func.count())
+            .select_from(Dream)
+            .where(Dream.user_id == user_id)
         )
         total = count_result.scalar_one()
-        
+
         # Get dreams
         result = await self.session.execute(
             select(Dream)
@@ -112,25 +101,19 @@ class DreamRepository:
             .offset(offset)
         )
         dreams = list(result.scalars().all())
-        
+
         return dreams, total
 
-    async def update(
-        self,
-        dream_id: int,
-        **kwargs
-    ) -> Optional[Dream]:
+    async def update(self, dream_id: int, **kwargs) -> Optional[Dream]:
         """Update dream"""
         update_data = {k: v for k, v in kwargs.items() if v is not None}
         update_data["updated_at"] = datetime.utcnow()
-        
+
         await self.session.execute(
-            update(Dream)
-            .where(Dream.id == dream_id)
-            .values(**update_data)
+            update(Dream).where(Dream.id == dream_id).values(**update_data)
         )
         await self.session.commit()
-        
+
         return await self.get_by_id(dream_id)
 
     async def delete(self, dream_id: int) -> bool:

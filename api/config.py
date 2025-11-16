@@ -51,7 +51,7 @@ class Config(BaseModel):
     validation: ValidationConfig
     app: AppConfig
     database: DatabaseConfig
-    
+
     @property
     def database_url(self) -> str:
         """Get database URL"""
@@ -68,13 +68,17 @@ def parse_config() -> Config:
     # GigaChat auth key
     gigachat_auth_key = os.getenv("GIGACHAT_AUTH_KEY")
     if not gigachat_auth_key:
-        raise ValueError("GIGACHAT_AUTH_KEY not found in environment variables")
+        raise ValueError(
+            "GIGACHAT_AUTH_KEY not found in environment variables"
+        )
     config_dict["gigachat"]["auth_key"] = gigachat_auth_key
 
     # SaluteSpeech auth key
     salutespeech_auth_key = os.getenv("SALUTE_SPEECH_AUTH_KEY")
     if not salutespeech_auth_key:
-        raise ValueError("SALUTE_SPEECH_AUTH_KEY not found in environment variables")
+        raise ValueError(
+            "SALUTE_SPEECH_AUTH_KEY not found in environment variables"
+        )
     config_dict["salutespeech"]["auth_key"] = salutespeech_auth_key
 
     return Config.model_validate(config_dict)

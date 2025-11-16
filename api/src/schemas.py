@@ -1,14 +1,15 @@
+import json
 from datetime import datetime
 from typing import Optional
-import json
 
 from pydantic import BaseModel, Field, field_validator
 
-
 # ============= STRUCTURED RESPONSES =============
+
 
 class InterpretationStructure(BaseModel):
     """Structured interpretation"""
+
     psychological_meaning: list[str]
     main_symbols: list[str]
     life_themes_connection: list[str]
@@ -17,6 +18,7 @@ class InterpretationStructure(BaseModel):
 
 class RecommendationsStructure(BaseModel):
     """Structured recommendations"""
+
     reflection_questions: list[str]
     practical_advice: list[str]
     exercises: list[str]
@@ -24,8 +26,10 @@ class RecommendationsStructure(BaseModel):
 
 # ============= USER SCHEMAS =============
 
+
 class UserCreate(BaseModel):
     """Schema for creating a new user"""
+
     telegram_id: int = Field(..., description="Telegram user ID")
     username: Optional[str] = Field(None, max_length=255)
     nickname: Optional[str] = Field(None, max_length=100)
@@ -37,6 +41,7 @@ class UserCreate(BaseModel):
 
 class UserUpdate(BaseModel):
     """Schema for updating user profile"""
+
     username: Optional[str] = Field(None, max_length=255)
     nickname: Optional[str] = Field(None, max_length=100)
     age: Optional[int] = Field(None, ge=10, le=100)
@@ -48,6 +53,7 @@ class UserUpdate(BaseModel):
 
 class UserResponse(BaseModel):
     """Schema for user response"""
+
     id: int
     username: Optional[str]
     first_name: Optional[str]
@@ -65,10 +71,14 @@ class UserResponse(BaseModel):
 
 # ============= DREAM SCHEMAS =============
 
+
 class DreamCreate(BaseModel):
     """Schema for creating a new dream"""
+
     telegram_id: int = Field(..., description="Telegram user ID")
-    dream_text: str = Field(..., min_length=10, description="Dream description")
+    dream_text: str = Field(
+        ..., min_length=10, description="Dream description"
+    )
     mode: str = Field(..., pattern="^(short|detailed)$")
     emotions: Optional[str] = None
     memorable_scene: Optional[str] = None
@@ -86,6 +96,7 @@ class DreamCreate(BaseModel):
 
 class DreamUpdate(BaseModel):
     """Schema for updating dream analysis"""
+
     interpretation: Optional[str] = None
     recommendations: Optional[str] = None
     mode: Optional[str] = Field(None, pattern="^(short|detailed)$")
@@ -94,6 +105,7 @@ class DreamUpdate(BaseModel):
 
 class DreamResponse(BaseModel):
     """Schema for dream response"""
+
     id: int
     user_id: int
     dream_text: str
@@ -110,7 +122,7 @@ class DreamResponse(BaseModel):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
-    
+
     @field_validator("interpretation", mode="before")
     @classmethod
     def parse_interpretation(cls, v):
@@ -125,7 +137,7 @@ class DreamResponse(BaseModel):
                 # Old text format, skip
                 return None
         return v
-    
+
     @field_validator("recommendations", mode="before")
     @classmethod
     def parse_recommendations(cls, v):
@@ -144,6 +156,7 @@ class DreamResponse(BaseModel):
 
 class DreamListResponse(BaseModel):
     """Schema for dream list response"""
+
     dreams: list[DreamResponse]
     total: int
     limit: int

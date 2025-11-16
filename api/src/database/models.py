@@ -92,8 +92,12 @@ class Dream(Base):
 
     # AI Response - stored as JSON
     summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    interpretation: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON string
-    recommendations: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # JSON string
+    interpretation: Mapped[Optional[str]] = mapped_column(
+        Text, nullable=True
+    )  # JSON string
+    recommendations: Mapped[Optional[str]] = mapped_column(
+        Text, nullable=True
+    )  # JSON string
 
     # Rating
     rating: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
@@ -110,9 +114,7 @@ class Dream(Base):
     user: Mapped["User"] = relationship("User", back_populates="dreams")
 
     # Indexes
-    __table_args__ = (
-        Index("idx_user_created", "user_id", "created_at"),
-    )
+    __table_args__ = (Index("idx_user_created", "user_id", "created_at"),)
 
     def __repr__(self):
         return f"<Dream(id={self.id}, user_id={self.user_id}, created_at={self.created_at})>"

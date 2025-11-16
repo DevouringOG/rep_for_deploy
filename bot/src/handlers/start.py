@@ -1,10 +1,10 @@
 from aiogram import Router
-from aiogram.filters import CommandStart, Command
+from aiogram.filters import Command, CommandStart
 from aiogram.types import Message
 from aiogram_dialog import DialogManager, StartMode
 
 from src.api_client import APIClient
-from src.states.states import MainMenuSG, OnboardingSG, AboutSG
+from src.states.states import AboutSG, MainMenuSG, OnboardingSG
 
 router = Router()
 
@@ -21,10 +21,12 @@ async def cmd_start(message: Message, dialog_manager: DialogManager):
             telegram_id=user.id,
             username=user.username,
         )
-        
+
         if user_data.get("onboarding_completed"):
             # Go to main menu
-            await dialog_manager.start(MainMenuSG.menu, mode=StartMode.RESET_STACK)
+            await dialog_manager.start(
+                MainMenuSG.menu, mode=StartMode.RESET_STACK
+            )
         else:
             # Start onboarding with welcome screen
             await dialog_manager.start(

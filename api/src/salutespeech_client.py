@@ -53,22 +53,24 @@ async def get_access_token() -> str:
         return token
 
 
-async def recognize_speech(audio_data: bytes, content_type: str = "audio/ogg;codecs=opus") -> str:
+async def recognize_speech(
+    audio_data: bytes, content_type: str = "audio/ogg;codecs=opus"
+) -> str:
     """
     Recognize speech from audio data
-    
+
     Args:
         audio_data: Binary audio data
         content_type: Audio format (e.g., "audio/ogg;codecs=opus")
-    
+
     Returns:
         Recognized text
-    
+
     Raises:
         Exception: If recognition fails
     """
     token = await get_access_token()
-    
+
     # Timeout: 60 секунд для распознавания (аудио до 1 минуты)
     timeout = httpx.Timeout(60.0, connect=10.0)
 
@@ -83,7 +85,7 @@ async def recognize_speech(audio_data: bytes, content_type: str = "audio/ogg;cod
         )
         response.raise_for_status()
         data = response.json()
-        
+
         # Извлекаем распознанный текст
         # SaluteSpeech возвращает результат в виде списка строк или одной строки
         if "result" in data:
@@ -97,28 +99,28 @@ async def recognize_speech(audio_data: bytes, content_type: str = "audio/ogg;cod
 
 
 async def synthesize_speech(
-    text: str, 
+    text: str,
     voice: str = "Nec_24000",  # Женский голос по умолчанию
     format: str = "opus",  # Формат для Telegram voice messages
-    rate: float = 1.0  # Скорость речи
+    rate: float = 1.0,  # Скорость речи
 ) -> bytes:
     """
     Synthesize speech from text
-    
+
     Args:
         text: Text to synthesize
         voice: Voice name (Nec_24000 - женский, Bys_24000 - мужской)
         format: Audio format (opus, pcm16, mp3, flac)
         rate: Speech rate (0.5 - 2.0, default 1.0)
-    
+
     Returns:
         Binary audio data
-    
+
     Raises:
         Exception: If synthesis fails
     """
     token = await get_access_token()
-    
+
     # Timeout: 60 секунд для синтеза
     timeout = httpx.Timeout(60.0, connect=10.0)
 
@@ -128,7 +130,7 @@ async def synthesize_speech(
             "format": format,
             "voice": voice,
         }
-        
+
         response = await client.post(
             f"{settings.salutespeech.base_url}/text:synthesize",
             headers={
@@ -136,9 +138,9 @@ async def synthesize_speech(
                 "Content-Type": "application/text",
             },
             params=params,
-            content=text.encode('utf-8'),
+            content=text.encode("utf-8"),
         )
         response.raise_for_status()
-        
+
         # Возвращаем бинарные данные аудио
         return response.content

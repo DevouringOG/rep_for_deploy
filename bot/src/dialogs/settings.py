@@ -6,7 +6,6 @@ from aiogram_dialog.widgets.text import Const, Format
 from src.api_client import APIClient
 from src.states.states import MainMenuSG, SettingsSG
 
-
 # Доступные голоса
 AVAILABLE_VOICES = {
     "Nec_24000": "👩 Женский голос",
@@ -23,7 +22,7 @@ async def get_voice_settings_data(dialog_manager: DialogManager, **kwargs):
     """Get voice settings data"""
     api_client = APIClient()
     telegram_id = dialog_manager.event.from_user.id
-    
+
     try:
         user_data = await api_client.get_user(telegram_id)
         current_voice = user_data.get("voice_preference", "Nec_24000")
@@ -31,7 +30,7 @@ async def get_voice_settings_data(dialog_manager: DialogManager, **kwargs):
     except Exception:
         current_voice = "Nec_24000"
         voice_name = AVAILABLE_VOICES["Nec_24000"]
-    
+
     return {
         "current_voice": voice_name,
     }
@@ -42,15 +41,15 @@ async def on_select_voice(
 ):
     """Handle voice selection"""
     voice_id = button.widget_id.replace("voice_", "")
-    
+
     api_client = APIClient()
     telegram_id = callback.from_user.id
-    
+
     try:
         await api_client.update_voice_preference(telegram_id, voice_id)
         voice_name = AVAILABLE_VOICES.get(voice_id, voice_id)
         await callback.answer(f"✅ Установлен: {voice_name}")
-        
+
         # Refresh the window to update current voice display
         await manager.switch_to(SettingsSG.voice)
     except Exception as e:

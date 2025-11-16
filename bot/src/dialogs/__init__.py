@@ -1,4 +1,3 @@
-
 from .about import about_dialog
 from .analysis import analysis_dialog
 from .dream_collection import dream_collection_dialog

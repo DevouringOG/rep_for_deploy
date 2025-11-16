@@ -53,16 +53,20 @@ async def get_access_token() -> str:
         return token
 
 
-async def call_gigachat(system_prompt: str, user_message: str, max_retries: int = 3) -> str:
+async def call_gigachat(
+    system_prompt: str, user_message: str, max_retries: int = 3
+) -> str:
     """Call GigaChat API with messages"""
     token = await get_access_token()
-    
+
     # Увеличенный timeout для сложных запросов (3 минуты)
     timeout = httpx.Timeout(180.0, connect=10.0)
-    
+
     for attempt in range(max_retries):
         try:
-            async with httpx.AsyncClient(verify=False, timeout=timeout) as client:
+            async with httpx.AsyncClient(
+                verify=False, timeout=timeout
+            ) as client:
                 response = await client.post(
                     f"{settings.gigachat.base_url}/chat/completions",
                     headers={
@@ -81,11 +85,14 @@ async def call_gigachat(system_prompt: str, user_message: str, max_retries: int 
                 data = response.json()
 
                 return data["choices"][0]["message"]["content"]
-                
+
         except (httpx.TimeoutException, httpx.HTTPError) as e:
             if attempt == max_retries - 1:
                 # Last attempt failed
-                raise Exception(f"GigaChat API error after {max_retries} attempts: {str(e)}")
+                raise Exception(
+                    f"GigaChat API error after {max_retries} attempts: {str(e)}"
+                )
             # Wait before retry (exponential backoff)
             import asyncio
-            await asyncio.sleep(2 ** attempt)
+
+            await asyncio.sleep(2**attempt)

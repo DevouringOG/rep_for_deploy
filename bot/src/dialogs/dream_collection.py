@@ -1,5 +1,4 @@
-
-from aiogram.types import CallbackQuery, Message, ContentType
+from aiogram.types import CallbackQuery, ContentType, Message
 from aiogram_dialog import Dialog, DialogManager, Window
 from aiogram_dialog.widgets.input import MessageInput, TextInput
 from aiogram_dialog.widgets.kbd import (
@@ -137,7 +136,7 @@ async def on_voice_message(
     """Handle voice message input"""
     if not message.voice:
         return
-    
+
     # Проверка длительности (макс 60 секунд)
     if message.voice.duration > 60:
         await message.answer(
@@ -146,7 +145,7 @@ async def on_voice_message(
             "Запишите более короткое сообщение или напишите текстом."
         )
         return
-    
+
     # Проверка размера (макс 2 МБ)
     if message.voice.file_size and message.voice.file_size > 2 * 1024 * 1024:
         await message.answer(
@@ -154,24 +153,25 @@ async def on_voice_message(
             "Попробуйте записать более короткое сообщение."
         )
         return
-    
+
     try:
         # Показываем индикатор обработки
         await message.answer("🎤 Распознаю голос...")
-        
+
         # Скачиваем голосовое сообщение
         file = await message.bot.get_file(message.voice.file_id)
         file_path = f"/tmp/voice_{message.voice.file_id}.ogg"
         await message.bot.download_file(file.file_path, file_path)
-        
+
         # Распознаем речь через API
         api_client = APIClient()
         recognized_text = await api_client.recognize_speech(file_path)
-        
+
         # Удаляем временный файл
         import os
+
         os.remove(file_path)
-        
+
         # Проверяем минимальную длину
         if len(recognized_text) < 10:
             await message.answer(
@@ -182,16 +182,16 @@ async def on_voice_message(
                 "• Написать текстом"
             )
             return
-        
+
         # Сохраняем распознанный текст
         manager.dialog_data["dream_text"] = recognized_text
-        
+
         await message.answer(f"✅ Распознано: {recognized_text}.")
         await manager.switch_to(DreamCollectionSG.choose_mode)
-        
+
     except Exception as e:
         error_msg = str(e)
-        
+
         if "413" in error_msg or "размер" in error_msg.lower():
             await message.answer(
                 "📦 Файл слишком большой.\n\n"
@@ -241,7 +241,7 @@ async def on_details_voice(
     """Handle additional details voice input"""
     if not message.voice:
         return
-    
+
     # Проверка длительности (макс 60 секунд)
     if message.voice.duration > 60:
         await message.answer(
@@ -250,32 +250,37 @@ async def on_details_voice(
             "Запишите более короткое сообщение или напишите текстом."
         )
         return
-    
+
     try:
         await message.answer("🎤 Распознаю голос...")
-        
+
         file = await message.bot.get_file(message.voice.file_id)
         file_path = f"/tmp/voice_{message.voice.file_id}.ogg"
         await message.bot.download_file(file.file_path, file_path)
-        
+
         api_client = APIClient()
         recognized_text = await api_client.recognize_speech(file_path)
-        
+
         import os
+
         os.remove(file_path)
-        
+
         if len(recognized_text) < 3:
-            await message.answer("❌ Не удалось распознать текст. Попробуйте еще раз.")
+            await message.answer(
+                "❌ Не удалось распознать текст. Попробуйте еще раз."
+            )
             return
-        
+
         manager.dialog_data["most_memorable"] = recognized_text
         await message.answer(f"✅ Распознано: {recognized_text}")
-        
+
         # Start analysis
         await analyze_dream(manager)
-        
-    except Exception as e:
-        await message.answer("❌ Ошибка при распознавании. Попробуйте написать текстом.")
+
+    except Exception:
+        await message.answer(
+            "❌ Ошибка при распознавании. Попробуйте написать текстом."
+        )
 
 
 async def on_custom_emotions_text(
@@ -292,7 +297,7 @@ async def on_custom_emotions_voice(
     """Handle custom emotions voice input"""
     if not message.voice:
         return
-    
+
     # Проверка длительности (макс 60 секунд)
     if message.voice.duration > 60:
         await message.answer(
@@ -301,30 +306,35 @@ async def on_custom_emotions_voice(
             "Запишите более короткое сообщение или напишите текстом."
         )
         return
-    
+
     try:
         await message.answer("🎤 Распознаю голос...")
-        
+
         file = await message.bot.get_file(message.voice.file_id)
         file_path = f"/tmp/voice_{message.voice.file_id}.ogg"
         await message.bot.download_file(file.file_path, file_path)
-        
+
         api_client = APIClient()
         recognized_text = await api_client.recognize_speech(file_path)
-        
+
         import os
+
         os.remove(file_path)
-        
+
         if len(recognized_text) < 3:
-            await message.answer("❌ Не удалось распознать текст. Попробуйте еще раз.")
+            await message.answer(
+                "❌ Не удалось распознать текст. Попробуйте еще раз."
+            )
             return
-        
+
         manager.dialog_data["emotions"] = recognized_text
         await message.answer(f"✅ Распознано: {recognized_text}")
         await manager.switch_to(DreamCollectionSG.question_image)
-        
-    except Exception as e:
-        await message.answer("❌ Ошибка при распознавании. Попробуйте написать текстом.")
+
+    except Exception:
+        await message.answer(
+            "❌ Ошибка при распознавании. Попробуйте написать текстом."
+        )
 
 
 async def on_custom_themes_text(
@@ -341,7 +351,7 @@ async def on_custom_themes_voice(
     """Handle custom themes voice input"""
     if not message.voice:
         return
-    
+
     # Проверка длительности (макс 60 секунд)
     if message.voice.duration > 60:
         await message.answer(
@@ -350,30 +360,35 @@ async def on_custom_themes_voice(
             "Запишите более короткое сообщение или напишите текстом."
         )
         return
-    
+
     try:
         await message.answer("🎤 Распознаю голос...")
-        
+
         file = await message.bot.get_file(message.voice.file_id)
         file_path = f"/tmp/voice_{message.voice.file_id}.ogg"
         await message.bot.download_file(file.file_path, file_path)
-        
+
         api_client = APIClient()
         recognized_text = await api_client.recognize_speech(file_path)
-        
+
         import os
+
         os.remove(file_path)
-        
+
         if len(recognized_text) < 3:
-            await message.answer("❌ Не удалось распознать текст. Попробуйте еще раз.")
+            await message.answer(
+                "❌ Не удалось распознать текст. Попробуйте еще раз."
+            )
             return
-        
+
         manager.dialog_data["life_themes"] = recognized_text
         await message.answer(f"✅ Распознано: {recognized_text}")
         await manager.switch_to(DreamCollectionSG.question_details)
-        
-    except Exception as e:
-        await message.answer("❌ Ошибка при распознавании. Попробуйте написать текстом.")
+
+    except Exception:
+        await message.answer(
+            "❌ Ошибка при распознавании. Попробуйте написать текстом."
+        )
 
 
 # Button handlers
@@ -511,7 +526,7 @@ async def analyze_dream(manager: DialogManager):
     memorable_scene = manager.dialog_data.get("memorable_scene")
     recurring = manager.dialog_data.get("recurring")
     life_themes_str = manager.dialog_data.get("life_themes")
-    life_themes = life_themes_str.split(", ") if life_themes_str else None
+    life_themes_str.split(", ") if life_themes_str else None
     most_memorable = manager.dialog_data.get("most_memorable")
 
     # Call API to create dream with analysis
@@ -540,17 +555,17 @@ async def analyze_dream(manager: DialogManager):
 
         # Go to analysis display
         await manager.start(
-            DreamAnalysisSG.interpretation, 
+            DreamAnalysisSG.interpretation,
             data={
-                "result": result, 
+                "result": result,
                 "dream_id": dream_id,
                 "mode": mode,
-            }
+            },
         )
 
     except Exception as e:
         error_msg = str(e)
-        
+
         # Provide user-friendly error messages
         if "504" in error_msg or "timeout" in error_msg.lower():
             await manager.event.answer(
@@ -618,11 +633,11 @@ dream_collection_dialog = Dialog(
             ),
             width=2,
         ),
-            Button(
-                Const("✍️ Своими словами"),
-                id="custom_emotions",
-                on_click=on_custom_emotions,
-            ),
+        Button(
+            Const("✍️ Своими словами"),
+            id="custom_emotions",
+            on_click=on_custom_emotions,
+        ),
         Row(
             SwitchTo(
                 Const("◀️ Назад"),
@@ -681,7 +696,9 @@ dream_collection_dialog = Dialog(
                 id="back_to_emotions",
                 state=DreamCollectionSG.question_emotions,
             ),
-            Button(Const("⏭️ Пропустить"), id="skip_image", on_click=on_skip_image),
+            Button(
+                Const("⏭️ Пропустить"), id="skip_image", on_click=on_skip_image
+            ),
         ),
         state=DreamCollectionSG.question_image,
     ),
@@ -724,12 +741,11 @@ dream_collection_dialog = Dialog(
             ),
             width=2,
         ),
-
-            Button(
-                Const("✍️ Своими словами"),
-                id="custom_themes",
-                on_click=on_custom_themes,
-            ),
+        Button(
+            Const("✍️ Своими словами"),
+            id="custom_themes",
+            on_click=on_custom_themes,
+        ),
         Row(
             SwitchTo(
                 Const("◀️ Назад"),
@@ -737,9 +753,9 @@ dream_collection_dialog = Dialog(
                 state=DreamCollectionSG.question_repeat,
             ),
             Button(
-                Const("✅ Продолжить"), 
-                id="themes_done", 
-                on_click=on_themes_done
+                Const("✅ Продолжить"),
+                id="themes_done",
+                on_click=on_themes_done,
             ),
             Button(
                 Const("⏭️ Пропустить"),
@@ -793,7 +809,9 @@ dream_collection_dialog = Dialog(
                 state=DreamCollectionSG.question_themes,
             ),
             Button(
-                Const("⏭️ Пропустить"), id="skip_details", on_click=on_skip_details
+                Const("⏭️ Пропустить"),
+                id="skip_details",
+                on_click=on_skip_details,
             ),
         ),
         state=DreamCollectionSG.question_details,
