@@ -1,10 +1,6 @@
 # Dreaimy AI
 **Телеграм Бот** - @Dreaimy_bot
 
-**Апи** - http://79.174.91.152:8000 
-
-(http://79.174.91.152:8000/docs - swagger документация)
-
 Telegram-бот для анализа и интерпретации снов с использованием искусственного интеллекта.
 
 [![Python](https://img.shields.io/badge/Python-3.11-blue.svg)](https://www.python.org/)
@@ -16,9 +12,9 @@ Telegram-бот для анализа и интерпретации снов с 
 
 ## Запуск
 
- Предварительные требования: Docker + Telegram Bot Token
+ Предварительные требования: Docker + Telegram Bot Token + gigachat api key + salute-speech key
 
-**Создайте файл `.env` по шаблону '.env.example' ( там же оставил свои апи ключи для gigachat и salute-speech ):**
+**Создайте файл `.env` по шаблону '.env.example':**
 
 **Запустить контейнеры:**
 
@@ -41,13 +37,3 @@ docker-compose up -d
 - aiogram 3.x
 - aiogram-dialog
 - httpx
-
-## **Frontend:**
-
-- React 18 + TypeScript
-- Vite
-- TailwindCSS
-- Zustand
-- React Markdown
-- Axios
-- Lucide React
